@@ -16,6 +16,7 @@ with sync_playwright() as p:
     page.on("pageerror", lambda err: errors.append(err.name))
     def shot(name, width, height, full=False):
         page.set_viewport_size({"width": width, "height": height})
+        page.evaluate("Promise.all([...document.images].map(img => img.decode()))")
         page.evaluate("document.fonts.ready")
         if full:
             height = page.evaluate("document.documentElement.scrollHeight")
@@ -44,7 +45,6 @@ with sync_playwright() as p:
     page.get_by_role("radio", name=options[2], exact=False).check()
     expect(page.get_by_text("Your private receipt")).to_have_count(0)
     shot("ballot-1440.png", 1440, 900)
-    shot("featured-16x9.png", 1600, 900)
     shot("ballot-375.png", 375, 812, True)
     page.get_by_role("button", name="Seal & cast ballot").click()
     expect(page.get_by_text("2 ballots cast, counts hidden.")).to_be_visible()
@@ -64,6 +64,34 @@ with sync_playwright() as p:
     expect(page.get_by_text("You voted for " + options[2] + ".")).to_have_count(0)
     page.get_by_role("button", name="Unseal my ballot").click()
     expect(page.get_by_text("You voted for " + options[0] + ".")).to_be_visible()
+    page.get_by_role("link", name="Docs", exact=True).click()
+    guides = [
+        ("how-it-works", "How it works"),
+        ("verify", "Verify in 5 minutes"),
+        ("threat-model", "Threat model"),
+        ("api", "API reference"),
+    ]
+    for slug, title in guides:
+        page.get_by_role("navigation", name="Documentation").get_by_role("link", name=title).click()
+        expect(page.get_by_role("heading", name=title, exact=True)).to_be_visible()
+        assert page.url.endswith("/docs/" + slug)
+        for width, height in [(375, 812), (1440, 900)]:
+            page.set_viewport_size({"width": width, "height": height})
+            assert page.evaluate("document.documentElement.scrollWidth <= innerWidth"), (slug, width)
+            if slug == "verify":
+                shot(f"verify-{width}.png", width, height)
+        if slug == "verify":
+            link = page.get_by_role("link", name="Open the election transcript")
+            proof = page.request.get(link.evaluate("a => a.href")).json()
+            assert proof["result"] == "pass"
+        if slug == "api":
+            link = page.get_by_role("link", name="Open the Solidity source")
+            assert "contract SecretTally" in page.request.get(link.evaluate("a => a.href")).text()
+    page.get_by_role("link", name="Ballot desk", exact=False).click()
+    expect(page.get_by_role("heading", name=question)).to_be_visible()
+
+    page.goto((shots.parents[1] / "scripts" / "cover.html").as_uri())
+    shot("featured-16x9.png", 1600, 900)
     assert not errors, errors
     print(f"Poll {poll}: two browser ballots, organiser refused, counts 1/0/1, three signer receipts, both voters unsealed their own ballots.")
     browser.close()
