@@ -17,7 +17,7 @@ With the ballot desk running, open the illustrated guides at [How it works](http
 2. Follow the three settlement receipts. Check the signer indices, receipt hashes and final counts of **2 / 2 / 1**. Compare each voter's unsealed choice with the ballot they cast.
 3. On a prepared machine, run `./scripts/local.sh verify` to repeat the election, or `./scripts/local.sh app` to open a fresh ballot desk at <http://localhost:5191>. [Local setup](#run-it) · [Testing](TESTING.md)
 
-![A live poll with one ballot cast and its option counts still hidden](docs/shots/featured-16x9.png)
+![Secret Tally cover showing a folded ballot and a green ballot box](docs/shots/featured-16x9.png)
 
 [375 px ballot](docs/shots/ballot-375.png) · [1440 px threshold reveal and voter receipt](docs/shots/reveal-1440.png) · [Film plan](docs/FILM.md)
 
