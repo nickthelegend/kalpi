@@ -1,0 +1,3 @@
+[submodule "vendor/fhish"]
+	path = vendor/fhish
+	url = /Volumes/Extreme SSD/Projects/grokbot/projects/fhish-qore

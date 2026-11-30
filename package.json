@@ -1,0 +1,6 @@
+{
+  "name": "secret-tally",
+  "private": true,
+  "license": "MIT",
+  "packageManager": "pnpm@10.20.0"
+}
