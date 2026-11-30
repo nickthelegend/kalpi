@@ -27,3 +27,9 @@ All code in `packages/` and every document. The FHE protocol underneath is Fhish
   and does registration, faucet funding, the film and the publish decision.
 - **Manikanta:** team member.
 - Review of the diff and claims happens before the public push.
+
+### Submission artwork
+
+The built-in image generator produced the [ballot desk and guide illustrations](packages/app/public/art/) and the [cover background and film stills](docs/art/). The images are editorial illustrations. The voting evidence comes from the real runs in `docs/proof/` and the browser captures in `docs/shots/`.
+
+The prompt series used a municipal design archive as its visual reference, with matte book cloth, warm ivory paper, pine green, brass and directional daylight. The desk subjects were a sealed ballot box, open paper tray, writing slope and privacy screen. The four guides use a folded ballot, loupe, three archive boxes and card catalogue. The cover pairs a folded ballot with a dark green box. The film stills depict registration, encryption, counting, the deadline, quorum, a private receipt, a library, a garden, a riverside path, a register and a key.
