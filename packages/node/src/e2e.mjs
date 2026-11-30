@@ -96,7 +96,7 @@ try {
   }
   step("5 voters: each with an ML-DSA-87 key registered on chain and a QoreSeal key bound to it");
 
-  rc = await send(org, "createElection", ["Which QoreChain upgrade should ship first?", 3, 60n]);
+  rc = await send(org, "createElection", ["Which QoreChain upgrade should ship first?", ["ML-KEM wallet recovery", "Scoped EVM windows by default", "PQ light client checkpoints"], 60n]);
   const created = rc.logs.map((l) => { try { return decodeEventLog({ abi: T.abi, ...l }); } catch { return null; } }).find((e) => e?.eventName === "ElectionCreated");
   const id = created.args.id;
   step("election created: 3 options, closes in 60 blocks", { id: id.toString(), closesAt: Number(created.args.closesAt), gas: rc.gasUsed.toString() });

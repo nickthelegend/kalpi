@@ -34,6 +34,7 @@ contract SecretTally is FhishApp {
     }
 
     mapping(uint256 => Election) internal _elections;
+    mapping(uint256 => string[]) internal _labels;
     mapping(uint256 => bytes32[]) internal _tallies;
     mapping(uint256 => bytes32[]) internal _optionConst;
     mapping(uint256 => uint64[]) internal _results;
@@ -62,8 +63,9 @@ contract SecretTally is FhishApp {
 
     constructor(FhishExecutor executor_, FhishDecryptionOracle oracle_) FhishApp(executor_, oracle_) {}
 
-    function createElection(string calldata title, uint8 options, uint64 durationBlocks) external returns (uint256 id) {
-        if (options < 2 || options > 8) revert BadOptions();
+    function createElection(string calldata title, string[] calldata labels, uint64 durationBlocks) external returns (uint256 id) {
+        if (labels.length < 2 || labels.length > 8) revert BadOptions();
+        uint8 options = uint8(labels.length);
         id = ++electionCount;
         uint64 closesAt = uint64(block.number) + durationBlocks;
         _elections[id] = Election(msg.sender, title, options, closesAt, 0, false, 0, false);
@@ -78,6 +80,9 @@ contract SecretTally is FhishApp {
             FHE.allowThis(c);
             _optionConst[id].push(FHE.toBytes32(c));
             _tallies[id].push(FHE.toBytes32(zero));
+        }
+        for (uint8 i = 0; i < options; i++) {
+            _labels[id].push(labels[i]);
         }
         emit ElectionCreated(id, msg.sender, title, options, closesAt);
     }
@@ -156,6 +161,10 @@ contract SecretTally is FhishApp {
 
     function election(uint256 id) external view returns (Election memory) {
         return _elections[id];
+    }
+
+    function labels(uint256 id) external view returns (string[] memory) {
+        return _labels[id];
     }
 
     function tallies(uint256 id) external view returns (bytes32[] memory) {

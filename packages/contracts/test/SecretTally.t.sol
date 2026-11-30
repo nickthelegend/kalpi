@@ -32,8 +32,10 @@ contract SecretTallyTest is FhishBase {
     }
 
     function _election() internal returns (uint256 id) {
+        string[] memory l = new string[](3);
+        (l[0], l[1], l[2]) = ("ML-KEM recovery", "Scoped windows", "PQ light client");
         vm.prank(organiser);
-        id = tally.createElection("Which upgrade first?", 3, 20);
+        id = tally.createElection("Which upgrade first?", l, 20);
     }
 
     function test_runningCountsAreUnreadableThenTheCommitteeRevealsTheResult() public {
@@ -74,6 +76,7 @@ contract SecretTallyTest is FhishBase {
         assertEq(r[0], 2);
         assertEq(r[1], 2);
         assertEq(r[2], 1);
+        assertEq(tally.labels(id)[1], "Scoped windows");
         SecretTally.Election memory e = tally.election(id);
         assertTrue(e.finalised);
         assertEq(e.ballots, 5);
@@ -148,9 +151,9 @@ contract SecretTallyTest is FhishBase {
         vm.expectRevert();
         tally.onCount(0, 1);
         vm.expectRevert(SecretTally.BadOptions.selector);
-        tally.createElection("x", 1, 10);
+        tally.createElection("x", new string[](1), 10);
         vm.expectRevert(SecretTally.BadOptions.selector);
-        tally.createElection("x", 9, 10);
+        tally.createElection("x", new string[](9), 10);
     }
 
     function test_aBallotRecordsOneEqSelectAddPerOption() public {
