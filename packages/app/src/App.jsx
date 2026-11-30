@@ -263,7 +263,7 @@ function Poll({ s, wallet, busy, setBusy, refresh }) {
               <span aria-hidden="true">↗</span>
             </button>
             <p>
-              Encrypted in this browser.
+              Encrypted in this browser.{" "}
               <br />
               One ballot per registered key.
             </p>

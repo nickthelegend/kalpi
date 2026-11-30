@@ -15,6 +15,10 @@
 2. Follow the three settlement receipts. Check the signer indices, receipt hashes and final counts of **2 / 2 / 1**. Compare each voter's unsealed choice with the ballot they cast.
 3. On a prepared machine, run `./scripts/local.sh verify` to repeat the election, or `./scripts/local.sh app` to open a fresh ballot desk at <http://localhost:5191>. [Local setup](#run-it) · [Testing](TESTING.md)
 
+![A live poll with one ballot cast and its option counts still hidden](docs/shots/featured-16x9.png)
+
+[375 px ballot](docs/shots/ballot-375.png) · [1440 px threshold reveal and voter receipt](docs/shots/reveal-1440.png) · [Film plan](docs/FILM.md)
+
 Built on [Fhish](vendor/fhish) for QoreChain's *Build Before Q-Day*, Encrypted Apps track. The demo runs on the local QoreChain devchain. **Testnet deployment is BLOCKED** pending test QOR for the deployer and voters. The browser also needs a QoreX integration for ML-DSA ballot signing on Diana. [Deployment notes](docs/DEPLOY.md)
 
 ## What nobody can do
@@ -31,9 +35,10 @@ Built on [Fhish](vendor/fhish) for QoreChain's *Build Before Q-Day*, Encrypted A
 
 ## The run ([docs/proof/local-e2e.json](docs/proof/local-e2e.json))
 
-In the five-voter run:
+The transcript records each step.
+
 - 5 fresh voters register their keys and cast ballots for options 0, 1, 0, 2, 1. Each ballot is encrypted with tfhe
-  WASM (16,883 bytes, under 10 ms) and costs about 1.34 M gas, signature checks included.
+  WASM. The transcript records the ciphertext length, elapsed encryption time and gas used for each ballot.
 - The organiser's peek, a public decryption request and a double vote are all refused.
 - At close, the three counts are decrypted by 2 of 3 nodes and settled with ML-DSA-87 signatures: **[2, 2, 1]**.
 - All five voters unseal exactly the ballot they cast.
@@ -68,6 +73,8 @@ pnpm install --frozen-lockfile
 ./scripts/local.sh verify
 ./scripts/local.sh app
 ```
+
+On this Mac the local image is in Colima. With Colima running, select it for the command with `DOCKER_CONTEXT=colima ./scripts/local.sh app` (or `verify`).
 
 The launcher reuses a running Fhish Docker relayer on the standard localhost ports. Otherwise it starts a private development stack from the installed image. Ctrl-C stops services started by the launcher and removes its disposable development volumes. A reused stack stays up. The app starts with an empty poll desk on a fresh deployment. Create a poll in the browser, cast a ballot, advance to the closing block and reveal the result. Keep the terminal open while using the app.
 

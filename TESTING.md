@@ -16,7 +16,7 @@ The local devchain implements QoreChain's PQC precompiles with the official cryp
 
 Start `./scripts/local.sh app`. From a second terminal in the same checkout, run `python3 scripts/browser-check.py` with Python Playwright and Chrome installed. This check creates a real poll, casts two ballots and advances the local chain to its closing block. It also writes the [submission images](docs/shots/).
 
-The check uses Alice and Bob in one temporary browser profile. It verifies the ciphertext record, sealed turnout, the organiser's refusal, the 1 / 0 / 1 result, three option-specific signer receipts and Bob's unsealed choice. It checks page width at 375 and 1440 px. Each run creates a new poll. Keep a voter's browser profile to retain their private receipt keys.
+The check uses Alice and Bob in one temporary browser profile. It verifies the ciphertext record, sealed turnout, the organiser's refusal, the 1 / 0 / 1 result, three option-specific signer receipts and both voters’ unsealed choices after switching accounts. It checks page width at 375 and 1440 px. The [1600 × 900 cover](docs/shots/featured-16x9.png) is a direct capture of the live ballot desk. Each run creates a new poll. Keep a voter's browser profile to retain their private receipt keys.
 
 ## Testnet
 
