@@ -72,6 +72,13 @@ function Api() {
       <dt>tallies(id) · results(id)</dt><dd>Read encrypted handles during voting. Treat the uint64 results as complete only once <code>election(id).finalised</code> is true.</dd>
       <dt>ballotOf(id, voter) · voted(id, keyHash)</dt><dd>Read the ballot handle for an address and whether a registered key hash has voted. A zero handle means that address has no recorded ballot.</dd>
     </dl>
+    <h2>Use the encryption services</h2>
+    <p>The local coprocessor listens on port 8701. The three committee nodes listen on ports 8710, 8711 and 8712. Each service exposes <code>GET /status</code>.</p>
+    <dl className="definitions">
+      <dt>GET /keys/public</dt><dd>Fetch the binary compact TFHE public key from the coprocessor. The browser encrypts the zero-based option index as an unsigned 64-bit integer.</dd>
+      <dt>POST /input</dt><dd>Send JSON to the coprocessor with <code>ty</code> set to 5, <code>list</code> containing the hex-encoded ciphertext list, <code>user</code> set to the sending address and <code>app</code> set to the tally address. Use the returned <code>handle</code> and <code>proof</code> when casting.</dd>
+      <dt>POST /user-decrypt</dt><dd>First call the oracle’s <code>requestUserDecryption(handle)</code> from the voter address. Send its request ID as a decimal string in the JSON field <code>id</code> to the committee nodes. The browser checks their signatures and opens two sealed responses using the registered recipient keys.</dd>
+    </dl>
     <h2>Write a ballot</h2>
     <dl className="definitions">
       <dt>createElection(string, string[], uint64)</dt><dd>Pass a question, two to eight labels and the duration in blocks. Read the new ID and deadline from <code>ElectionCreated</code>.</dd>
