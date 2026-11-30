@@ -1,6 +1,6 @@
 # Secret Tally
 
-**The fest's own People's Choice vote hides its counts by promise. Secret Tally hides them by math.**
+**Run a poll with encrypted ballots so voters can choose before anyone sees the running totals.**
 
 | Encrypted Apps requirement | What a voter can verify | Evidence |
 |---|---|---|
@@ -10,6 +10,8 @@
 | Client-side encryption and decryption | The tab encrypts a choice with TFHE WASM. It later verifies committee signatures, opens the voter's envelopes and combines the shares. | [Ballot interface](packages/app/src/App.jsx) · [Browser crypto](vendor/fhish/packages/dashboard/src/lib/fhish.js) |
 
 ## Verify in 5 minutes
+
+With the ballot desk running, open the illustrated guides at [How it works](http://localhost:5191/docs/how-it-works), [Verify in 5 minutes](http://localhost:5191/docs/verify), [Threat model](http://localhost:5191/docs/threat-model) and [API reference](http://localhost:5191/docs/api). To review the checked-in evidence directly:
 
 1. Open the [election transcript](docs/proof/local-e2e.json). Find five ciphertext sizes, the organiser's refused peek and the refused second vote.
 2. Follow the three settlement receipts. Check the signer indices, receipt hashes and final counts of **2 / 2 / 1**. Compare each voter's unsealed choice with the ballot they cast.

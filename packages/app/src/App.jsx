@@ -23,21 +23,6 @@ const pad = (n) => String(n).padStart(2, "0");
 const message = (err) => err.shortMessage ?? err.message;
 const noBallot = /^0x0+$/;
 
-function Seal({ open = false }) {
-  return (
-    <div className={"seal-art" + (open ? " revealed" : "")} aria-hidden="true">
-      <div className="rosette">
-        {Array.from({ length: 44 }, (_, i) => (
-          <i className="engraving" key={i} style={{ transform: `rotate(${(i * 180) / 44}deg)` }} />
-        ))}
-        <div className="seal-centre">
-          <i className="lock-mark" />
-        </div>
-      </div>
-    </div>
-  );
-}
-
 function CreatePoll({ wallet, onCreate, onCancel, busy, setBusy }) {
   const [error, setError] = useState("");
   async function submit(ev) {
@@ -63,38 +48,41 @@ function CreatePoll({ wallet, onCreate, onCancel, busy, setBusy }) {
     }
   }
   return (
-    <main className="sheet form-sheet">
-      <div className="sheet-head">
-        <h1>Create a poll</h1>
-        <p>Write the question voters will see on their ballots.</p>
-      </div>
-      <form onSubmit={submit}>
-        <fieldset disabled={busy}>
-          <label>
-            Poll question
-            <input name="title" required maxLength="180" autoFocus />
-          </label>
-          <label>
-            Ballot options <small>One per line · 2–8 options</small>
-            <textarea name="labels" rows="4" required />
-          </label>
-          <label>
-            Voting window <small>Number of devchain blocks</small>
-            <input name="blocks" type="number" min="1" max="100000" defaultValue="120" required />
-          </label>
-          <div className="controls">
-            <button className="primary">{busy ? "Creating poll…" : "Create poll"}</button>
-            <button type="button" className="secondary" onClick={onCancel}>
-              Cancel
-            </button>
-          </div>
-        </fieldset>
-        {error && (
-          <p className="error" role="alert">
-            {error}
-          </p>
-        )}
-      </form>
+    <main className="create-layout">
+      <section className="sheet form-sheet">
+        <div className="sheet-head">
+          <h1>Create a poll</h1>
+          <p>Write the question voters will see on their ballots.</p>
+        </div>
+        <form onSubmit={submit}>
+          <fieldset disabled={busy}>
+            <label>
+              Poll question
+              <input name="title" required maxLength="180" autoFocus />
+            </label>
+            <label>
+              Ballot options <small>One per line · 2–8 options</small>
+              <textarea name="labels" rows="4" required />
+            </label>
+            <label>
+              Voting window <small>Number of devchain blocks</small>
+              <input name="blocks" type="number" min="1" max="100000" defaultValue="120" required />
+            </label>
+            <div className="controls">
+              <button className="primary">{busy ? "Creating poll…" : "Create poll"}</button>
+              <button type="button" className="secondary" onClick={onCancel}>
+                Cancel
+              </button>
+            </div>
+          </fieldset>
+          {error && (
+            <p className="error" role="alert">
+              {error}
+            </p>
+          )}
+        </form>
+      </section>
+      <img className="create-art" src="/art/create.webp" alt="" />
     </main>
   );
 }
@@ -315,7 +303,7 @@ function Poll({ s, wallet, busy, setBusy, refresh }) {
           <span className="status-dot" /> Live poll register
         </div>
         <div className="sealed-stage">
-          <Seal open={e.finalised} />
+          <img className="register-art" src={e.finalised ? "/art/opened.webp" : "/art/sealed.webp"} alt="" />
           <div className="stage-caption">
             <span>Poll {pad(id)}</span>
             <span>{e.finalised ? "Revealed" : "Sealed"}</span>
@@ -507,11 +495,14 @@ export default function App() {
             </>
           )}
         </div>
-        {!setup && !creating && current?.count > 0n && (
-          <button className="new" disabled={busy || !!error} onClick={() => setCreating(true)}>
-            ＋ Create poll
-          </button>
-        )}
+        <div className="desk-tools">
+          <a className="guide-link" href="/docs/how-it-works">Docs</a>
+          {!setup && !creating && current?.count > 0n && (
+            <button className="new" disabled={busy || !!error} onClick={() => setCreating(true)}>
+              ＋ Create poll
+            </button>
+          )}
+        </div>
       </nav>
       {setup ? (
         <main className="sheet blank">
@@ -546,12 +537,13 @@ export default function App() {
           <h1>Reading the poll desk…</h1>
         </main>
       ) : !current.id ? (
-        <main className="sheet blank">
-          <h1>No polls yet.</h1>
-          <p>Create the first question for this ballot desk.</p>
+        <main className="sheet empty-desk">
+          <div className="blank"><h1>No polls yet.</h1>
+          <p>Create a poll to collect encrypted ballots and reveal the counts after voting closes.</p>
           <button className="primary" onClick={() => setCreating(true)}>
             Create poll
-          </button>
+          </button></div>
+          <img src="/art/desk.webp" alt="" />
         </main>
       ) : (
         <Poll
