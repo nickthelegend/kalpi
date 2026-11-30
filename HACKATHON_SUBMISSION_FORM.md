@@ -8,7 +8,7 @@
 | Team | Nick (nickthelegend), Manikanta: **Nick** registers both |
 | Repository | **Nick**: public MIT repo, on his yes. The `vendor/fhish` URL switches to the public Fhish repo at the same time |
 | Video (≤ 3 min) | **Nick**: from docs/FILM.md |
-| Cover image | **Nick** (fallback: the app at 1600 × 900) |
+| Cover image | [Live ballot desk · 1440 × 810](docs/shots/featured-16x9.png) |
 | Testnet addresses | **BLOCKED until funded** (docs/DEPLOY.md) |
 | Kits used | `@qorechain/pqc`, `@qorechain/qoreseal`; the pqcVerify and pqcKeyStatus precompiles; Fhish (credited) |
 
@@ -35,6 +35,5 @@ The fest's own People's Choice vote hides its counts by promise. Secret Tally hi
 1. Register Nick and Manikanta (GitHub + X + QoreX testnet address).
 2. Faucet: fund the deployer and voters.
 3. Say yes to the public push (Fhish first, then this repo with the submodule URL updated).
-4. The cover image.
-5. Record the film.
-6. Put the qor1 addresses on the project page.
+4. Record the film.
+5. Put the qor1 addresses on the project page.

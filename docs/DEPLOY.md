@@ -1,7 +1,7 @@
 # Deploying Secret Tally
 
 Secret Tally is one contract on top of a Fhish deployment.
-- **Locally:** `node packages/node/src/serve.mjs` deploys Fhish and SecretTally on the devchain and runs the relayer.
+- **Locally:** `./scripts/local.sh app` attaches to the running Docker relayer or starts a disposable devchain and relayer. It deploys SecretTally once per chain and serves the app. The first poll is created in the browser.
 - **On qorechain-diana (BLOCKED on test QOR):**
   1. Deploy Fhish (`vendor/fhish/docs/DEPLOY.md`: ML-DSA-87 keys, EVM windows, an unscoped window for deployment).
   2. Deploy `SecretTally(executor, oracle)` from the same deployer:
@@ -9,7 +9,7 @@ Secret Tally is one contract on top of a Fhish deployment.
   3. Each voter needs a registered ML-DSA-87 key (QoreX does this when it opens an EVM window, or
      `qorechaind tx pqc register-key-v2`), about 0.1 QOR for fees, and an EVM window scoped to the SecretTally and
      Fhish oracle contracts.
-  4. Build the app with `VITE_FHISH_NETWORK=diana`.
+  4. Supply the funded Diana deployment configuration and implement wallet ballot signing before enabling the browser app on Diana.
 
 **Gap on diana, not yet built.** A ballot must be signed with the voter's *registered* ML-DSA-87 key.
 - **Locally:** the app generates a key in the browser and registers it through the devchain's stand-in for

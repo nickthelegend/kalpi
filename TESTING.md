@@ -1,45 +1,23 @@
 # Testing
 
-No test mocks a chain, a key or a cipher. The contract tests verify real ML-DSA-87 signatures through Fhish's FFI
-harness (the official `@qorechain/pqc`, standing in at `0x…0a01` because forge's EVM has no QoreChain precompile).
-The end-to-end run uses real tfhe-rs, real ML-DSA-87 and real ML-KEM-1024.
+Run `./scripts/local.sh verify` from the repository root. It takes the shared heavy lock, attaches to the running Fhish Docker relayer or starts a disposable Docker stack, builds the app contracts, runs Foundry and repeats the five-voter election.
 
-| Suite | Tests | Command | What it covers |
-|---|---|---|---|
-| Contracts (Foundry) | **6** | `cd packages/contracts && forge test` | Running counts unreadable by the organiser or anyone, then revealed by 2-of-3 decryption with on-chain labels and results; one ballot per registered ML-DSA-87 key (double vote, someone else's key, a signature over another ballot, no registered key); each voter alone may read their ballot; the voting window (vote after close, close before end, close twice); options bounded and only the oracle writes counts; one input plus eq, select and add per option for each ballot |
-| End to end | 1 election | `node packages/node/src/e2e.mjs` | Below |
-| In the browser | by hand | `node packages/node/src/serve.mjs` + the app | Below |
+## What the checks prove
 
-Fhish's own suites (49 automated tests plus a live chain test) cover the engine, the relayer and the contracts this
-runs on: see `vendor/fhish/TESTING.md`.
-
-## End to end ([docs/proof/local-e2e.json](docs/proof/local-e2e.json))
-
-13.3 s: 98 blocks, 36 transactions, 22 on-chain `pqcVerify` calls (all true), 5 registered post-quantum keys.
-
-| Step | Checked result |
+| Check | Evidence |
 |---|---|
-| Fhish and SecretTally deploy; the relayer (coprocessor + 3 nodes) starts | SecretTally 1.54 M gas |
-| 5 fresh accounts each register an ML-DSA-87 key and bind a QoreSeal key to it | registered |
-| Election: 3 options, 60 blocks | 0.89 M gas |
-| 5 ballots (choices 0, 1, 0, 2, 1): tfhe WASM, 16,883 bytes, 0–6 ms each; ML-DSA-87 signed | 1.34–1.35 M gas each |
-| The organiser asks to decrypt a running count | `NotAllowed` |
-| Anyone asks for a public decryption of a running count | `NotPubliclyDecryptable` |
-| The first voter's key votes again | `AlreadyVoted` |
-| Close; the committee decrypts the three counts | **[2, 2, 1]**, each settled by 2 node signatures over a settlement-proven digest |
-| Every voter unseals their own ballot (ML-KEM-1024) | 0, 1, 0, 2, 1: exactly what each cast |
+| Six Foundry contract tests | The suite exercises registered key ownership, ballot signatures, duplicate voting, deadlines, per-voter ballot permissions, bounded options, oracle callbacks and encrypted count operations. Foundry uses the Fhish FFI harness with the real QoreChain ML-DSA library. [Tests](packages/contracts/test/SecretTally.t.sol) |
+| Five-voter election | Five fresh accounts register keys and cast TFHE-encrypted choices 0, 1, 0, 2, 1. The organiser's peek returns `NotAllowed`, public decryption returns `NotPubliclyDecryptable` and the second vote returns `AlreadyVoted`. [Runner](packages/node/src/e2e.mjs) |
+| Threshold reveal and private receipts | The final counts must be **2 / 2 / 1**. Each option needs a settlement receipt with a signing quorum. All five voters must recover their original choice from signed ML-KEM-1024 envelopes. [Machine-readable transcript](docs/proof/local-e2e.json) |
 
-## In the browser (Nov 30, local stack)
+The local devchain implements QoreChain's PQC precompiles with the official crypto library. The Docker relayer runs tfhe-rs and three committee processes. The local deployment uses a trusted dealer and assumes an honest committee majority. [Threat model](docs/THREAT_MODEL.md)
 
-- **Alice:** voted "Scoped EVM windows by default". The tab registered her browser ML-DSA-87 key, bound a QoreSeal
-  key, encrypted the choice with tfhe WASM (16,883 bytes), signed it with ML-DSA-87, and it was counted in block 14.
-- **Bob:** voted "ML-KEM wallet recovery". His *Try to peek* was refused on chain with `NotAllowed`.
-- **Close & count:** the final result was 1 / 1 / 0.
-- **Bob's *Unseal my ballot*:** two nodes' sealed partials, both ML-DSA-87 signatures verified, combined in the tab:
-  "ML-KEM wallet recovery".
-- **Layout:** no horizontal overflow at 375 px. Screenshots are in docs/proof/screens.
+## Browser run
 
-## Not tested here
+Start `./scripts/local.sh app`. From a second terminal in the same checkout, run `python3 scripts/browser-check.py` with Python Playwright and Chrome installed. This check creates a real poll, casts two ballots and advances the local chain to its closing block. It also writes the [submission images](docs/shots/).
 
-- The live testnet deploy (BLOCKED on test QOR).
-- An automated browser test runner (the browser check above was driven by hand).
+The check uses Alice and Bob in one temporary browser profile. It verifies the ciphertext record, sealed turnout, the organiser's refusal, the 1 / 0 / 1 result, three option-specific signer receipts and Bob's unsealed choice. It checks page width at 375 and 1440 px. Each run creates a new poll. Keep a voter's browser profile to retain their private receipt keys.
+
+## Testnet
+
+**Diana deployment is BLOCKED** until the deployer and voters receive test QOR from Nick's authenticated faucet session. The browser needs QoreX ML-DSA-87 signing and a Diana deployment configuration. [Nick's handoff](docs/NICK.md)

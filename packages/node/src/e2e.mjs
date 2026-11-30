@@ -19,6 +19,7 @@ import * as wasm from "node-tfhe";
 import { clients, log } from "@fhish/node/src/lib.mjs";
 // The pinned SDK resolves Foundry ABIs relative to its source. Give it an
 // app-owned runtime directory so a clean checkout never builds in vendor/.
+fs.mkdirSync(path.join(ROOT, ".data"), {recursive:true});
 const sdkRoot = fs.mkdtempSync(path.join(ROOT, ".data/sdk-"));
 const sdkSource = path.join(sdkRoot, "packages/node/src");
 fs.mkdirSync(sdkSource, {recursive:true});
@@ -35,7 +36,7 @@ const network = "local";
 const RELAYER = "http://127.0.0.1:8701";
 const NODES = [0, 1, 2].map((i) => `http://127.0.0.1:${8710 + i}`);
 const T0 = Date.now();
-const proof = { what: "Secret Tally end-to-end run on the Fhish relayer", startedAt: new Date().toISOString(), steps: [] };
+const proof = { what: "Secret Tally end-to-end run on the Fhish Docker relayer and local devchain", startedAt: new Date().toISOString(), steps: [] };
 const step = (name, data = {}) => {
   proof.steps.push({ step: name, sec: +((Date.now() - T0) / 1000).toFixed(1), ...data });
   log("tally-e2e", name, data);
@@ -51,6 +52,7 @@ const waitFor = async (what, fn, ms = 180_000) => {
 };
 try {
   const {dep, org, nodes} = await localRelayer();
+  const before = await org.pub.request({method:"qore_devStats"});
   const T = {abi: abi("SecretTally")};
   let rc = await deployTally({dep, org});
   let hash;
@@ -127,7 +129,7 @@ try {
     refusals["the same ML-DSA-87 key votes again"] = e.cause?.data?.errorName ?? e.shortMessage;
   }
   step("while voting is open the counts stay sealed, and a key votes once", { refusals });
-  if (Object.values(refusals).some((r) => !/NotAllowed|NotPubliclyDecryptable|AlreadyVoted/.test(r))) throw new Error(`unexpected refusal reasons: ${JSON.stringify(refusals)}`);
+  if (JSON.stringify(Object.values(refusals)) !== JSON.stringify(["NotAllowed", "NotPubliclyDecryptable", "AlreadyVoted"])) throw new Error(`unexpected refusal reasons: ${JSON.stringify(refusals)}`);
 
   // close and count
   const closesAt = Number(created.args.closesAt);
@@ -147,12 +149,12 @@ try {
   });
   const results = (await pub.readContract({ address: tally, abi: T.abi, functionName: "results", args: [id] })).map(Number);
   const counted = await pub.getContractEvents({address:tally, abi:T.abi, eventName:"Counted", args:{id}, fromBlock:rc.blockNumber, toBlock:"latest", strict:true});
-  const requests = new Set(counted.map(l => l.args.requestId));
+  const requests = new Map(counted.map(l => [l.args.requestId, l.args.option]));
   const settled = (await pub.getContractEvents({address:dep.oracle, abi:abi("FhishDecryptionOracle"), eventName:"DecryptionSettled", fromBlock:rc.blockNumber, toBlock:"latest", strict:true})).filter(l => requests.has(l.args.id));
   if (settled.length !== results.length || settled.some(l => [0n,1n,2n].filter(i => (l.args.signers >> i) & 1n).length < 2))
     throw new Error("Each count needs a distinct settlement receipt with a signing quorum");
   step("result settled: each count decrypted by 2 of 3 nodes and verified on chain", {
-    results, ballots: Number(election.ballots), receipts: settled.map((l) => ({ request: l.args.id.toString(), value: l.args.plaintext.toString(), signers: [0, 1, 2].filter((j) => (l.args.signers >> BigInt(j)) & 1n), receiptHash: l.args.receiptHash })),
+    results, ballots: Number(election.ballots), receipts: settled.map((l) => ({ option: requests.get(l.args.id), tx: l.transactionHash, block: Number(l.blockNumber), request: l.args.id.toString(), value: l.args.plaintext.toString(), signers: [0, 1, 2].filter((j) => (l.args.signers >> BigInt(j)) & 1n), receiptHash: l.args.receiptHash })),
   });
   if (JSON.stringify(results) !== JSON.stringify([2, 2, 1])) throw new Error(`results ${results}, want 2,2,1`);
 
@@ -166,7 +168,7 @@ try {
   }
   step("every voter unseals their own ballot, sealed to their ML-KEM-1024 key", { receipts });
   const st = await pub.request({ method: "qore_devStats" });
-  proof.devchain = st;
+  proof.devchainDelta = Object.fromEntries(Object.entries(st).map(([key, value]) => [key, value - before[key]]));
   proof.result = "pass";
   step("done");
 } catch (e) {

@@ -21,7 +21,7 @@ Built on [Fhish](vendor/fhish) for QoreChain's *Build Before Q-Day*, Encrypted A
 
 | Who | Tries to | Result | Shown in |
 |---|---|---|---|
-| The organiser | read a running count | refused on chain: `NotAllowed` (counts are allowed to the contract only) | e2e, app "Try to peek" |
+| The organiser | read a running count | refused on chain: `NotAllowed` (counts are allowed to the contract only) | e2e, app “Try to peek as organiser” |
 | Anyone | request a public decryption before close | refused: `NotPubliclyDecryptable` | e2e, test |
 | A voter | vote twice with the same key | refused: `AlreadyVoted` | e2e, test |
 | An account | vote with someone else's key, or with no registered key | refused: `NotYourChainKey` | test |
@@ -31,7 +31,7 @@ Built on [Fhish](vendor/fhish) for QoreChain's *Build Before Q-Day*, Encrypted A
 
 ## The run ([docs/proof/local-e2e.json](docs/proof/local-e2e.json))
 
-The run takes 13 seconds:
+In the five-voter run:
 - 5 fresh voters register their keys and cast ballots for options 0, 1, 0, 2, 1. Each ballot is encrypted with tfhe
   WASM (16,883 bytes, under 10 ms) and costs about 1.34 M gas, signature checks included.
 - The organiser's peek, a public decryption request and a double vote are all refused.
@@ -69,7 +69,7 @@ pnpm install --frozen-lockfile
 ./scripts/local.sh app
 ```
 
-The launcher reuses a running Fhish Docker relayer on the standard localhost ports. Otherwise it starts a private development stack from the installed image. The app starts with an empty poll desk on a fresh deployment. Create a poll in the browser, cast a ballot, advance to the closing block and reveal the result. Keep the terminal open while using the app.
+The launcher reuses a running Fhish Docker relayer on the standard localhost ports. Otherwise it starts a private development stack from the installed image. Ctrl-C stops services started by the launcher and removes its disposable development volumes. A reused stack stays up. The app starts with an empty poll desk on a fresh deployment. Create a poll in the browser, cast a ballot, advance to the closing block and reveal the result. Keep the terminal open while using the app.
 
 ## Credits and original work
 

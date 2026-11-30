@@ -1,15 +1,15 @@
-# Film plan (3:00 cap, target 2:30)
+# Film plan · 2 minutes 15 seconds
 
-Open on the live app. Real output only, one local Chatterbox voice, and the local devchain labelled on screen
-unless testnet is funded.
+Start recording on the live ballot desk with a real poll open and the local devchain label visible. Create the question in the app before the take. Use one browser profile throughout so the voter can reopen their receipt.
 
-| Time | Beat | On screen | Voice |
-|---|---|---|---|
-| 0:00 | The ballot | Alice marks "Scoped EVM windows by default", presses *Seal & cast*; the step log ticks through "encrypt in this tab… 16,883 bytes… sign with your ML-DSA-87 key… counted into sealed tallies" | "This vote was encrypted in this tab and signed with a post-quantum key. The chain just counted it without reading it." |
-| 0:15 | The problem | The "Sealed until close" card | "Most private polls hide the count by promise. The organiser could look; they promise not to. Here, nobody can." |
-| 0:30 | Try to peek | Bob presses *Try to peek* → "refused on chain: NotAllowed" | "Even the organiser can't open a running count. There's no key to open it early." |
-| 0:50 | One key, one ballot | Terminal: the e2e line "the same ML-DSA-87 key votes again → AlreadyVoted" | "Each ballot is signed with the voter's registered post-quantum key, and that key votes once." |
-| 1:05 | Close and count | *Close & count* → "waiting for 2-of-3 signed decryptions" → bars fill: 1 / 1 / 0 | "At close, two of three independent nodes decrypt the totals. The chain checks their signatures before it writes the result." |
-| 1:30 | Your receipt | *Unseal my ballot* → "node 0… node 1… signature verified… You voted for ML-KEM wallet recovery · yours only" | "And you can unseal your own ballot, sealed to your ML-KEM key. Nobody else can." |
-| 1:55 | Proof | `forge test` (6 passed); the e2e result [2, 2, 1] and five receipts | "Real lattice cryptography end to end, on Fhish." |
-| 2:15 | Close | The ballot-paper mark | "Secret Tally. Counted in the dark, opened together." |
+| Time | Picture and action | Voice |
+|---|---|---|
+| 0:00–0:12 | Open on the poll question. Select a choice and press **Seal & cast ballot**. Keep the encryption record in frame. | “The fest's own People's Choice vote hides its counts by promise. Secret Tally hides them by math.” |
+| 0:12–0:32 | Hold on the measured ciphertext size, encryption time and inclusion block. Switch voter and show the public turnout. | “My browser encrypts the choice and signs the ballot with my registered post-quantum key. Everyone can see another ballot arrived. The option counts stay encrypted.” |
+| 0:32–0:48 | Cast the second ballot, then press **Try to peek as organiser**. Read the actual oracle response. | “The organiser gets the same view. Asking the oracle for a running count returns NotAllowed.” |
+| 0:48–1:17 | **Advance to closing block**, then **Close & reveal**. Show the wait for settlement and the final numbers from this take. | “On this local devchain I can advance the clock. Once voting ends, the oracle requests each count. Two committee members must sign before the result is accepted.” |
+| 1:17–1:36 | Expand one **Signer receipts** row. Hold on the option, actual node indices, block and receipt hash. | “This receipt belongs to this option. Its signer list and transaction let you check who authorised the reveal.” |
+| 1:36–1:58 | As the second voter, press **Unseal my ballot**. Show the opened choice and the two verified envelope signatures. | “The nodes seal their shares to my registered ML-KEM key. My tab verifies their signatures and combines the shares to recover my own choice.” |
+| 1:58–2:15 | Brief cut to the passing e2e transcript with the three refusals and five matching receipts. Finish on the actual poll. | “The five-voter run is reproducible. Secret Tally runs on Fhish, on the local QoreChain devchain.” |
+
+Use actual values and signer indices from the recording. Keep the local network label in the crop and the runtime pause visible at close. Record a fresh poll for a retake.
