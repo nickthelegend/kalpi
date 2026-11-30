@@ -2,3 +2,4 @@ packages:
   - "packages/*"
   - "vendor/fhish/packages/node"
   - "vendor/fhish/packages/devchain"
+  - "vendor/fhish/packages/dashboard"
