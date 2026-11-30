@@ -1,10 +1,6 @@
-node_modules/
-out/
-cache/
-dist/
-.data/
+codex-run.log
+.codex.pid
 .env
 .env.*
-.DS_Store
-*.log
-.claude/
+!.env.example
+node_modules
