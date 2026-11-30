@@ -1,16 +1,17 @@
-// Generate the app's config: the SecretTally ABI and deployment (this repo) and Fhish's client config (the
-// vendor/fhish submodule's dashboard generator, which reads Fhish's deployment).
+// Only app-owned output is generated. Vite resolves the Fhish browser SDK's
+// two configuration imports here, including its committee hashes from chain.
 import fs from "node:fs";
 import path from "node:path";
-import { execFileSync } from "node:child_process";
-import { fileURLToPath } from "node:url";
-const here = path.dirname(fileURLToPath(import.meta.url));
-const root = path.resolve(here, "../../..");
-execFileSync("node", [path.join(root, "vendor/fhish/packages/dashboard/scripts/gen.mjs")], { stdio: "inherit" });
-const out = path.join(here, "../src/generated");
-fs.mkdirSync(out, { recursive: true });
-const abi = JSON.parse(fs.readFileSync(path.join(root, "packages/contracts/out/SecretTally.sol/SecretTally.json"), "utf8")).abi;
-const depFile = path.join(root, "deployments/local.json");
-const dep = fs.existsSync(depFile) ? JSON.parse(fs.readFileSync(depFile, "utf8")) : null;
-fs.writeFileSync(path.join(out, "tally.json"), JSON.stringify({ abi, deployment: dep && { tally: dep.tally, organiser: dep.organiser, deployedAt: dep.deployedAt } }));
-console.log(JSON.stringify({ tally: dep?.tally ?? null }));
+import {fileURLToPath} from "node:url";
+const root = fileURLToPath(new URL("../../../", import.meta.url));
+const out = path.join(root,"packages/app/src/generated");
+fs.mkdirSync(out,{recursive:true});
+const save = (name, data) => fs.writeFileSync(path.join(out,name+".json"),JSON.stringify(data));
+const abi = name => JSON.parse(fs.readFileSync(path.join(root,"packages/contracts/out",name+".sol",name+".json"))).abi;
+const file = path.join(root,"deployments/local.json");
+const d = fs.existsSync(file) ? JSON.parse(fs.readFileSync(file)) : null;
+const active = d?.nodes && d?.fhish ? d : null;
+const names = ["SealKeyRegistry","FhishCommittee","FhishExecutor","FhishSettlement","FhishDecryptionOracle"];
+save("abi", Object.fromEntries(names.map(n=>[n,abi(n)])));
+save("deployments",{deployments:{local:active?.fhish},public:{local:{nodes:active?.nodes ?? []}}});
+save("tally",{abi:abi("SecretTally"),deployment:active && {tally:d.tally,deployedAt:d.deployedAt}});

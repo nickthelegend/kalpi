@@ -1,0 +1,64 @@
+# One disposable development project. The dealer generates each node's keys
+# directly into its own volume. Services mount only their own signing material.
+x-service: &service
+  image: fhish-relayer:local
+  pull_policy: never
+  environment: &env
+    FHISH_NETWORK: local
+    FHISH_RPC: http://devchain:8645
+    FHISH_COPROCESSOR: http://coprocessor:8701
+    FHISH_HOST: 0.0.0.0
+services:
+  devchain:
+    <<: *service
+    environment: { FHISH_SERVICE: devchain, FHISH_HOST: 0.0.0.0, DEVCHAIN_QUIET: "1" }
+    ports: ["127.0.0.1:8645:8645"]
+  dealer:
+    <<: *service
+    environment: { <<: *env, FHISH_SERVICE: setup }
+    volumes:
+      - contracts:/repo/deployments
+      - copkeys:/repo/.data/local/keys
+      - tfhe:/repo/.data/local/keys/tfhe
+      - keys0:/repo/.data/local/keys/node0
+      - keys1:/repo/.data/local/keys/node1
+      - keys2:/repo/.data/local/keys/node2
+  coprocessor:
+    <<: *service
+    command: ["node","--input-type=module","-e","import {accountKeys} from './packages/node/src/deploy.mjs'; import {startCoprocessor} from './packages/node/src/coprocessor.mjs'; await startCoprocessor({privateKey:accountKeys('local').coprocessor});"]
+    ports: ["127.0.0.1:8701:8701"]
+    volumes:
+      - contracts:/repo/deployments:ro
+      - copkeys:/repo/.data/local/keys:ro
+      - tfhe:/repo/.data/local/keys/tfhe:ro
+  node0:
+    <<: *service
+    command: ["node","--input-type=module","-e","import {accountKeys} from './packages/node/src/deploy.mjs'; import {startNode} from './packages/node/src/kms-node.mjs'; await startNode({network:'local',index:0,port:8710,privateKey:accountKeys('local').node0,peers:['http://node1:8711','http://node2:8712'],coprocessorUrl:'http://coprocessor:8701'});"]
+    ports: ["127.0.0.1:8710:8710"]
+    volumes:
+      - contracts:/repo/deployments:ro
+      - tfhe:/repo/.data/local/keys/tfhe:ro
+      - keys0:/repo/.data/local/keys/node0
+  node1:
+    <<: *service
+    command: ["node","--input-type=module","-e","import {accountKeys} from './packages/node/src/deploy.mjs'; import {startNode} from './packages/node/src/kms-node.mjs'; await startNode({network:'local',index:1,port:8711,privateKey:accountKeys('local').node1,peers:['http://node0:8710','http://node2:8712'],coprocessorUrl:'http://coprocessor:8701'});"]
+    ports: ["127.0.0.1:8711:8711"]
+    volumes:
+      - contracts:/repo/deployments:ro
+      - tfhe:/repo/.data/local/keys/tfhe:ro
+      - keys1:/repo/.data/local/keys/node1
+  node2:
+    <<: *service
+    command: ["node","--input-type=module","-e","import {accountKeys} from './packages/node/src/deploy.mjs'; import {startNode} from './packages/node/src/kms-node.mjs'; await startNode({network:'local',index:2,port:8712,privateKey:accountKeys('local').node2,peers:['http://node0:8710','http://node1:8711'],coprocessorUrl:'http://coprocessor:8701'});"]
+    ports: ["127.0.0.1:8712:8712"]
+    volumes:
+      - contracts:/repo/deployments:ro
+      - tfhe:/repo/.data/local/keys/tfhe:ro
+      - keys2:/repo/.data/local/keys/node2
+volumes:
+  contracts: {}
+  tfhe: {}
+  copkeys: {}
+  keys0: {}
+  keys1: {}
+  keys2: {}

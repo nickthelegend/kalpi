@@ -9,21 +9,28 @@
 // the counts (2 of 3); then every voter unseals their own ballot.
 import fs from "node:fs";
 import path from "node:path";
-import { fileURLToPath } from "node:url";
+import { pathToFileURL } from "node:url";
+import { ROOT, localRelayer, deployTally, abi } from "./local.mjs";
 import { decodeEventLog, hexToBytes, parseEther, toHex } from "viem";
 import { generatePrivateKey } from "viem/accounts";
 import { mldsa87 } from "@qorechain/pqc";
 import { generateSealKeys } from "@qorechain/qoreseal";
 import * as wasm from "node-tfhe";
-import { startDevchain } from "@fhish/devchain/src/server.mjs";
-import { abi, clients, log } from "@fhish/node/src/lib.mjs";
-import { setup } from "@fhish/node/src/setup.mjs";
-import { deploy, accountKeys } from "@fhish/node/src/deploy.mjs";
-import { startCoprocessor } from "@fhish/node/src/coprocessor.mjs";
-import { startNode } from "@fhish/node/src/kms-node.mjs";
-import { encryptWasm, fetchPublicKey, registerSealKey, submitInput, userDecrypt } from "@fhish/node/src/client.mjs";
+import { clients, log } from "@fhish/node/src/lib.mjs";
+// The pinned SDK resolves Foundry ABIs relative to its source. Give it an
+// app-owned runtime directory so a clean checkout never builds in vendor/.
+const sdkRoot = fs.mkdtempSync(path.join(ROOT, ".data/sdk-"));
+const sdkSource = path.join(sdkRoot, "packages/node/src");
+fs.mkdirSync(sdkSource, {recursive:true});
+fs.mkdirSync(path.join(sdkRoot,"packages/contracts"), {recursive:true});
+fs.symlinkSync(path.join(ROOT,"packages/contracts/out"),path.join(sdkRoot,"packages/contracts/out"));
+fs.symlinkSync(path.join(ROOT,"vendor/fhish/packages/node/node_modules"),path.join(sdkRoot,"packages/node/node_modules"));
+for (const file of ["client.mjs","lib.mjs","shared.mjs"])
+  fs.copyFileSync(path.join(ROOT,"vendor/fhish/packages/node/src",file),path.join(sdkSource,file));
+process.on("exit", () => fs.rmSync(sdkRoot,{recursive:true,force:true}));
+const { encryptWasm, fetchPublicKey, registerSealKey, submitInput, userDecrypt } = await import(pathToFileURL(path.join(sdkSource, "client.mjs")));
 
-const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "../../..");
+
 const network = "local";
 const RELAYER = "http://127.0.0.1:8701";
 const NODES = [0, 1, 2].map((i) => `http://127.0.0.1:${8710 + i}`);
@@ -42,32 +49,13 @@ const waitFor = async (what, fn, ms = 180_000) => {
     await new Promise((r) => setTimeout(r, 500));
   }
 };
-const tallyArtifact = () => {
-  const j = JSON.parse(fs.readFileSync(path.join(ROOT, "packages/contracts/out/SecretTally.sol/SecretTally.json"), "utf8"));
-  return { abi: j.abi, bytecode: j.bytecode.object };
-};
-
-const services = [];
-let devchain;
 try {
-  const fhishData = path.join(ROOT, "vendor/fhish/.data/local");
-  for (const d of ["coprocessor", "node0", "node1", "node2", "watchtower"]) fs.rmSync(path.join(fhishData, d), { recursive: true, force: true });
-  devchain = await startDevchain({ port: 8645 });
-  const pubKeys = setup(network);
-  const dep = await deploy(network);
-  const keys = accountKeys(network);
-  const org = clients(network, keys.deployer);
-  const T = tallyArtifact();
-  let hash = await org.wallet.deployContract({ abi: T.abi, bytecode: T.bytecode, args: [dep.executor, dep.oracle], gas: 8_000_000n });
-  let rc = await org.pub.waitForTransactionReceipt({ hash });
+  const {dep, org, nodes} = await localRelayer();
+  const T = {abi: abi("SecretTally")};
+  let rc = await deployTally({dep, org});
+  let hash;
   const tally = rc.contractAddress;
-  fs.mkdirSync(path.join(ROOT, "deployments"), { recursive: true });
-  fs.writeFileSync(path.join(ROOT, "deployments", `${network}.json`), JSON.stringify({ network, chainId: 98000, tally, fhish: dep, deployedAt: dep.deployedAt }, null, 1));
-  step("Fhish deployed and SecretTally deployed on it", { tally, executor: dep.executor, oracle: dep.oracle, gas: rc.gasUsed.toString() });
-
-  const cop = await startCoprocessor({ network, privateKey: keys.coprocessor, batchEveryMs: 1500 });
-  services.push(cop);
-  for (let i = 0; i < 3; i++) services.push(await startNode({ network, index: i, port: 8710 + i, privateKey: keys[`node${i}`], peers: NODES.filter((_, j) => j !== i), coprocessorUrl: RELAYER, pollMs: 1000 }));
+  step("SecretTally deployed on the Fhish Docker relayer", { tally, executor: dep.executor, oracle: dep.oracle, gas: rc.gasUsed.toString() });
   const netKey = await fetchPublicKey(RELAYER);
   step("Fhish relayer up: coprocessor and 3 decryption nodes (2 of 3)");
 
@@ -158,8 +146,11 @@ try {
     return e.finalised ? e : null;
   });
   const results = (await pub.readContract({ address: tally, abi: T.abi, functionName: "results", args: [id] })).map(Number);
-  const receiptsEv = abi("FhishDecryptionOracle").find((x) => x.type === "event" && x.name === "DecryptionSettled");
-  const settled = await pub.getLogs({ address: dep.oracle, event: receiptsEv, fromBlock: BigInt(dep.deployedAt), toBlock: await pub.getBlockNumber(), strict: true });
+  const counted = await pub.getContractEvents({address:tally, abi:T.abi, eventName:"Counted", args:{id}, fromBlock:rc.blockNumber, toBlock:"latest", strict:true});
+  const requests = new Set(counted.map(l => l.args.requestId));
+  const settled = (await pub.getContractEvents({address:dep.oracle, abi:abi("FhishDecryptionOracle"), eventName:"DecryptionSettled", fromBlock:rc.blockNumber, toBlock:"latest", strict:true})).filter(l => requests.has(l.args.id));
+  if (settled.length !== results.length || settled.some(l => [0n,1n,2n].filter(i => (l.args.signers >> i) & 1n).length < 2))
+    throw new Error("Each count needs a distinct settlement receipt with a signing quorum");
   step("result settled: each count decrypted by 2 of 3 nodes and verified on chain", {
     results, ballots: Number(election.ballots), receipts: settled.map((l) => ({ request: l.args.id.toString(), value: l.args.plaintext.toString(), signers: [0, 1, 2].filter((j) => (l.args.signers >> BigInt(j)) & 1n), receiptHash: l.args.receiptHash })),
   });
@@ -169,7 +160,7 @@ try {
   const receipts = [];
   for (const v of voters) {
     const h = await pub.readContract({ address: tally, abi: T.abi, functionName: "ballotOf", args: [id, v.account.address] });
-    const r = await userDecrypt({ network, pub, wallet: v.wallet, dep, handle: h, sealKeys: v.sealKeys, nodeUrls: NODES, committeeKeyHashes: pubKeys.nodes.map((n) => n.mldsaKeyHash) });
+    const r = await userDecrypt({ network, pub, wallet: v.wallet, dep, handle: h, sealKeys: v.sealKeys, nodeUrls: NODES, committeeKeyHashes: nodes.map((n) => n.mldsaKeyHash) });
     receipts.push({ voter: v.account.address.slice(0, 10), voted: v.choice, unsealed: Number(r.value), nodes: r.nodes });
     if (Number(r.value) !== v.choice) throw new Error(`voter ${v.account.address} unsealed ${r.value}, voted ${v.choice}`);
   }
@@ -180,14 +171,12 @@ try {
   step("done");
 } catch (e) {
   proof.result = "fail";
-  proof.error = e.stack ?? e.message;
-  log("tally-e2e", "FAILED", { error: e.message });
+  proof.error = e.shortMessage ?? e.name;
+  log("tally-e2e", "FAILED", { error: e.shortMessage ?? e.message.split("\n")[0] });
   process.exitCode = 1;
 } finally {
   proof.seconds = +((Date.now() - T0) / 1000).toFixed(1);
   fs.mkdirSync(path.join(ROOT, "docs", "proof"), { recursive: true });
   fs.writeFileSync(path.join(ROOT, "docs", "proof", "local-e2e.json"), JSON.stringify(proof, (_, v) => (typeof v === "bigint" ? v.toString() : v), 1));
-  for (const s of services) await s.close().catch(() => {});
-  await devchain?.close();
   setTimeout(() => process.exit(), 500);
 }
