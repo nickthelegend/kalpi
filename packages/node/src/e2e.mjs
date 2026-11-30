@@ -8,6 +8,7 @@
 // open nobody can decrypt a count; a second ballot from the same key is refused. At close the committee decrypts
 // the counts (2 of 3); then every voter unseals their own ballot.
 import fs from "node:fs";
+import {spawnSync} from "node:child_process";
 import path from "node:path";
 import { pathToFileURL } from "node:url";
 import { ROOT, localRelayer, deployTally, abi } from "./local.mjs";
@@ -17,6 +18,10 @@ import { mldsa87 } from "@qorechain/pqc";
 import { generateSealKeys } from "@qorechain/qoreseal";
 import * as wasm from "node-tfhe";
 import { clients, log } from "@fhish/node/src/lib.mjs";
+if (!process.env.SECRET_TALLY_RELAYER_READY) {
+  const run = spawnSync(path.join(ROOT, "scripts/local.sh"), ["verify"], {stdio:"inherit"});
+  process.exit(run.status ?? 1);
+}
 // The pinned SDK resolves Foundry ABIs relative to its source. Give it an
 // app-owned runtime directory so a clean checkout never builds in vendor/.
 fs.mkdirSync(path.join(ROOT, ".data"), {recursive:true});

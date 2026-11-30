@@ -26,3 +26,5 @@ and ML-KEM-1024 sealed user decryption. This page covers what voting adds.
    hidden.
 4. **Everything Fhish lists:** trusted-dealer key generation, no post-quantum proof of plaintext knowledge for
    inputs, and an honest majority of the committee.
+
+5. **The local account picker is for a shared devchain demonstration.** Its EVM accounts use Fhish's public development mnemonic. Browser-generated post-quantum and receipt keys remain in that browser profile. A local RPC operator controls the development chain. These accounts are unsuitable for a binding public election.

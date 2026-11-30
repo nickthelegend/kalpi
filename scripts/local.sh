@@ -23,7 +23,7 @@ preview=''
 compose=(docker compose -p "secrettally$$" -f scripts/compose.yml)
 cleanup() {
   [[ -z "$preview" ]] || kill "$preview" 2>/dev/null || :
-  if [[ "$stack" == 1 ]]; then "${compose[@]}" down -v >/dev/null; fi
+  if [[ "$stack" == 1 ]]; then "${compose[@]}" down -v >/dev/null || echo "Check disposable Compose project secrettally$$" >&2; fi
   [[ "$(cat "$lock/pid" 2>/dev/null)" != "$$" ]] || rm -rf "$lock"
 }
 trap cleanup EXIT
@@ -48,6 +48,7 @@ fi
 for port in 8701 8710 8711 8712; do wait_for ready "$port"; done
 mkdir -p .data
 docker exec "$cop" cat /repo/deployments/local.json > .data/docker-deployment.json
+export SECRET_TALLY_RELAYER_READY=1
 (cd packages/contracts && forge build)
 if [[ "$mode" == verify ]]; then
   (cd packages/contracts && forge test)
