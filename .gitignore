@@ -1,7 +1,14 @@
-codex-run.log
-.codex.pid
+node_modules
+out/
+cache/
+dist/
+.data/
 .env
 .env.*
 !.env.example
-node_modules
+.DS_Store
+*.log
+.claude/
 deployments/local.json
+codex-run.log
+.codex.pid
