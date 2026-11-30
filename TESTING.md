@@ -12,6 +12,8 @@ Run `./scripts/local.sh verify` from the repository root. It takes the shared he
 
 The local devchain implements QoreChain's PQC precompiles with the official crypto library. The Docker relayer runs tfhe-rs and three committee processes. The local deployment uses a trusted dealer and assumes an honest committee majority. [Threat model](docs/THREAT_MODEL.md)
 
+The recorded Docker election passed in **20.1 seconds**. Its five voters added 27 transactions and 22 successful PQC signature checks. The three counts each have a distinct receipt. [Run transcript](docs/proof/local-e2e.json)
+
 ## Browser run
 
 Start `./scripts/local.sh app`. From a second terminal in the same checkout, run `python3 scripts/browser-check.py` with Python Playwright and Chrome installed. This check creates a real poll, casts two ballots and advances the local chain to its closing block. It also writes the [submission images](docs/shots/).
