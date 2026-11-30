@@ -1,4 +1,5 @@
 """Exercise a real local poll and save the submission images. Run against a running app."""
+import base64
 import os
 from pathlib import Path
 from playwright.sync_api import expect, sync_playwright
@@ -87,10 +88,19 @@ with sync_playwright() as p:
         if slug == "api":
             link = page.get_by_role("link", name="Open the Solidity source")
             assert "contract SecretTally" in page.request.get(link.evaluate("a => a.href")).text()
-    page.get_by_role("link", name="Ballot desk", exact=False).click()
+    page.get_by_role("link", name="Ballot desk", exact=True).click()
     expect(page.get_by_role("heading", name=question)).to_be_visible()
 
-    page.goto((shots.parents[1] / "scripts" / "cover.html").as_uri())
+    root = shots.parents[1]
+    cover = (root / "scripts" / "cover.html").read_text()
+    art = base64.b64encode((root / "docs" / "art" / "cover.webp").read_bytes()).decode("ascii")
+    cover = cover.replace("../docs/art/cover.webp", "data:image/webp;base64," + art)
+    page = browser.new_page(viewport={"width": 1600, "height": 900})
+    for font in ("display", "sans-400", "mono"):
+        data = (root / "packages" / "app" / "public" / "fonts" / (font + ".woff2")).read_bytes()
+        cover = cover.replace("../packages/app/public/fonts/" + font + ".woff2",
+                              "data:font/woff2;base64," + base64.b64encode(data).decode("ascii"))
+    page.set_content(cover, wait_until="load")
     shot("featured-16x9.png", 1600, 900)
     assert not errors, errors
     print(f"Poll {poll}: two browser ballots, organiser refused, counts 1/0/1, three signer receipts, both voters unsealed their own ballots.")
