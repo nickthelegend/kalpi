@@ -1,11 +1,11 @@
 {
  "what": "Secret Tally end-to-end run on the Fhish Docker relayer and local devchain",
- "startedAt": "2026-11-30T20:13:23.280Z",
+ "startedAt": "2026-11-30T20:54:56.902Z",
  "steps": [
   {
    "step": "SecretTally deployed on the Fhish Docker relayer",
    "sec": 0.1,
-   "tally": "0x8a791620dd6260079bf849dc5567adc3f2fdc318",
+   "tally": "0x2279b7a0a67db372996a5fab50d91eaa73d2ebe6",
    "executor": "0x5fbdb2315678afecb367f032d93f642f64180aa3",
    "oracle": "0xdc64a140aa3e981100a9beca4e685f962f0cf6c9",
    "gas": "1679254"
@@ -16,46 +16,46 @@
   },
   {
    "step": "5 voters: each with an ML-DSA-87 key registered on chain and a QoreSeal key bound to it",
-   "sec": 0.5
+   "sec": 0.6
   },
   {
    "step": "election created: 3 options, closes in 60 blocks",
    "sec": 0.6,
    "id": "1",
-   "closesAt": 363,
-   "gas": "873623"
+   "closesAt": 81,
+   "gas": "890723"
   },
   {
    "step": "5 ballots cast: encrypted with tfhe WASM, signed with each voter's ML-DSA-87 key",
-   "sec": 1,
+   "sec": 1.1,
    "ballots": [
     {
-     "voter": "0xE22E43fBf22134da3dcf57Af2182E761563701E4",
-     "gas": "1337776",
+     "voter": "0x0fd2e980D9fCc9311946A4b1F8683665Af6530B8",
+     "gas": "1337848",
      "encryptMs": 5,
      "ciphertextBytes": 16883
     },
     {
-     "voter": "0x5554dE1aC662948b51Aca148e63967EfE9465DD7",
-     "gas": "1349860",
-     "encryptMs": 2,
-     "ciphertextBytes": 16883
-    },
-    {
-     "voter": "0x79779512d9Ae0296a9B6Cc8eAC20E5FbFa8f5905",
-     "gas": "1349680",
+     "voter": "0xBfA89d99eD5e4F64f900d026d7EbdFafcD4E089F",
+     "gas": "1349548",
      "encryptMs": 1,
      "ciphertextBytes": 16883
     },
     {
-     "voter": "0xE521609B3F88FF911495bC1E65AfB9A91249caE7",
-     "gas": "1349812",
-     "encryptMs": 0,
+     "voter": "0x007801332862FE893aC50D0621052b0A4cfd99d0",
+     "gas": "1349728",
+     "encryptMs": 1,
      "ciphertextBytes": 16883
     },
     {
-     "voter": "0xAb08087Be02B4568D5619829c37d4b10c0c5d00D",
-     "gas": "1349764",
+     "voter": "0x91B5882228dd62C241EB6AEaE73a994C4a8Dc592",
+     "gas": "1349692",
+     "encryptMs": 1,
+     "ciphertextBytes": 16883
+    },
+    {
+     "voter": "0x650a9cB18aE4a24F899fE2B4E9b7859218A148b8",
+     "gas": "1349704",
      "encryptMs": 1,
      "ciphertextBytes": 16883
     }
@@ -63,7 +63,7 @@
   },
   {
    "step": "while voting is open the counts stay sealed, and a key votes once",
-   "sec": 1,
+   "sec": 1.1,
    "refusals": {
     "organiser asks to decrypt a running count": "NotAllowed",
     "anyone asks for a public decryption of a running count": "NotPubliclyDecryptable",
@@ -73,11 +73,11 @@
   {
    "step": "voting closed: the committee is asked to decrypt the 3 counts",
    "sec": 1.1,
-   "tx": "0x938d76e9d1ff6131245122ca3c0a105320dad4877efd2146429d5a8be4cbe117"
+   "tx": "0x7f9567280a7415953e7336c010ba5f4b0358ca2c99faab3699b8e9bbeda68c54"
   },
   {
    "step": "result settled: each count decrypted by 2 of 3 nodes and verified on chain",
-   "sec": 19.4,
+   "sec": 19.5,
    "results": [
     2,
     2,
@@ -87,39 +87,39 @@
    "receipts": [
     {
      "option": 0,
-     "tx": "0x3cfc7f4f60ced068761b5ea2da967c7263f298661d22163bdaf97e36642395b1",
-     "block": 372,
-     "request": "6",
-     "value": "2",
-     "signers": [
-      0,
-      2
-     ],
-     "receiptHash": "0x47bb9dc275fae833e2d8680c345c781c8c9c8adab9e714d00b53afc1ae1ec9a1"
-    },
-    {
-     "option": 1,
-     "tx": "0x3e12c679c77e99a1ca203166a7f023fc561c5c6e2c4ac580b8199c53eef5788f",
-     "block": 373,
-     "request": "7",
+     "tx": "0x99432ea34c85abad81dbd691f5d7cfa77a5136ab75751656c075be1d43fdbb82",
+     "block": 90,
+     "request": "0",
      "value": "2",
      "signers": [
       0,
       1
      ],
-     "receiptHash": "0x2dbe96080da248d017590e526149d06de6492b31cd0c1b74f5d5814f5d54929b"
+     "receiptHash": "0xfc677170b69235ed8875a89d572355f81760cdf9d4ef49cc7d326bef137835ef"
+    },
+    {
+     "option": 1,
+     "tx": "0xcd376ee92234442269a5b2fa2612fa74938d32fe8298e270963fae5a5f9558eb",
+     "block": 91,
+     "request": "1",
+     "value": "2",
+     "signers": [
+      0,
+      1
+     ],
+     "receiptHash": "0xfc7f5532b4ad9c355ddd9e5509831af4d1cccb3b16220d5047ba006a72af34de"
     },
     {
      "option": 2,
-     "tx": "0x6ed878303bf476e95086d9a993ca326cf2c1eb6152d591bb8fade9384fe4b230",
-     "block": 374,
-     "request": "8",
+     "tx": "0xbeeb5759c3aae36c32a74f4e9004976043ee13eebe90342f162a0561597c1a85",
+     "block": 92,
+     "request": "2",
      "value": "1",
      "signers": [
       0,
       2
      ],
-     "receiptHash": "0xba606994d00c9dd7b9fede90aec72ec73680b8677779ba1c19a9de7b97fc9fb7"
+     "receiptHash": "0x52c3dd8bd1a4cf4b60ff997abfb51c08a48bb1735bfceb78cd7d53949404f844"
     }
    ]
   },
@@ -128,7 +128,7 @@
    "sec": 20.1,
    "receipts": [
     {
-     "voter": "0xE22E43fB",
+     "voter": "0x0fd2e980",
      "voted": 0,
      "unsealed": 0,
      "nodes": [
@@ -137,7 +137,7 @@
      ]
     },
     {
-     "voter": "0x5554dE1a",
+     "voter": "0xBfA89d99",
      "voted": 1,
      "unsealed": 1,
      "nodes": [
@@ -146,7 +146,7 @@
      ]
     },
     {
-     "voter": "0x79779512",
+     "voter": "0x00780133",
      "voted": 0,
      "unsealed": 0,
      "nodes": [
@@ -155,7 +155,7 @@
      ]
     },
     {
-     "voter": "0xE521609B",
+     "voter": "0x91B58822",
      "voted": 2,
      "unsealed": 2,
      "nodes": [
@@ -164,7 +164,7 @@
      ]
     },
     {
-     "voter": "0xAb08087B",
+     "voter": "0x650a9cB1",
      "voted": 1,
      "unsealed": 1,
      "nodes": [
