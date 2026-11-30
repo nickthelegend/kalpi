@@ -1,34 +1,21 @@
 # Secret Tally
 
-**Votes whose running count nobody can see, not even the organiser.**
+**The fest's own People's Choice vote hides its counts by promise. Secret Tally hides them by math.**
 
-Most "private voting" hides counts by promise: the organiser could look and says they won't. Secret Tally hides them
-by math, step by step:
-- **Ballot:** encrypted in the voter's browser (TFHE) and signed with their post-quantum key (ML-DSA-87).
-- **Counting:** the contract adds each ballot into tallies that are ciphertexts, which no key in existence can open
-  early.
-- **Close:** two of three independent nodes decrypt the totals, and their signatures are checked on chain.
-- **Receipt:** every voter can unseal their own ballot, sealed to their ML-KEM-1024 key, and nobody else can.
-
-Category: **Encrypted Apps.** Built on [Fhish](vendor/fhish), the post-quantum FHE coprocessor for QoreChain
-(credited, pinned as a submodule).
-
-> **Status (Dec 1 2026).** Runs end to end on one machine:
-> - real tfhe-rs, real ML-DSA-87 via QoreChain's pqcVerify precompile, real ML-KEM-1024 via QoreSeal;
-> - 6 contract tests;
-> - a scripted election ([docs/proof/local-e2e.json](docs/proof/local-e2e.json));
-> - the app, checked in the browser.
->
-> **The testnet deploy is BLOCKED on test QOR** (the faucet needs Nick's sign-in).
-
-## The four Encrypted Apps requirements
-
-| Requirement | How Secret Tally meets it | Where |
+| Encrypted Apps requirement | What a voter can verify | Evidence |
 |---|---|---|
-| **ML-KEM-1024 encryption** | Each voter's ballot receipt reaches them only as partial decryptions sealed with QoreSeal (ML-KEM-1024 + X25519). The app opens them in the tab | Fhish `kms-node.mjs` (user decryption), `packages/app` |
-| **Registered recipient keys** | Voters register their QoreSeal key on chain in Fhish's `SealKeyRegistry`. Nodes seal only to that registered key | `SealKeyRegistry` (Fhish), `ensureSealKey` |
-| **ML-DSA key binding** | A ballot counts only if the sender's registered ML-DSA-87 key (`pqcKeyStatus`, proven possession) signed it (`pqcVerify`). The key's hash is the nullifier: one ballot per key. The QoreSeal key is bound to the same ML-DSA-87 key | `SecretTally.vote`, `SealKeyRegistry.register` |
-| **Client-side encryption and decryption** | The choice is encrypted in the tab (tfhe 1.8.2 WASM). The receipt is decrypted in the tab: the app verifies two nodes' ML-DSA-87 signatures, opens their envelopes and combines the shares | `packages/app/src/App.jsx` |
+| ML-KEM-1024 | Committee nodes seal their partial decryptions to the voter's ML-KEM-1024 + X25519 recipient key. | [Envelope creation](vendor/fhish/packages/node/src/kms-node.mjs) |
+| Registered recipient keys | Nodes look up the voter's registered QoreSeal key before returning a ballot receipt. | [On-chain registry](vendor/fhish/packages/contracts/src/SealKeyRegistry.sol) · [Node lookup](vendor/fhish/packages/node/src/kms-node.mjs) |
+| ML-DSA key binding | The registered ML-DSA-87 key authorises the recipient key and signs the ballot. Its hash can vote once per poll. | [Registration checks](vendor/fhish/packages/contracts/src/SealKeyRegistry.sol) · [Ballot checks](packages/contracts/src/SecretTally.sol) |
+| Client-side encryption and decryption | The tab encrypts a choice with TFHE WASM. It later verifies committee signatures, opens the voter's envelopes and combines the shares. | [Ballot interface](packages/app/src/App.jsx) · [Browser crypto](vendor/fhish/packages/dashboard/src/lib/fhish.js) |
+
+## Verify in 5 minutes
+
+1. Open the [election transcript](docs/proof/local-e2e.json). Find five ciphertext sizes, the organiser's refused peek and the refused second vote.
+2. Follow the three settlement receipts. Check the signer indices, receipt hashes and final counts of **2 / 2 / 1**. Compare each voter's unsealed choice with the ballot they cast.
+3. On a prepared machine, run `./scripts/local.sh verify` to repeat the election, or `./scripts/local.sh app` to open a fresh ballot desk at <http://localhost:5191>. [Local setup](#run-it) · [Testing](TESTING.md)
+
+Built on [Fhish](vendor/fhish) for QoreChain's *Build Before Q-Day*, Encrypted Apps track. The demo runs on the local QoreChain devchain. **Testnet deployment is BLOCKED** pending test QOR for the deployer and voters. The browser also needs a QoreX integration for ML-DSA ballot signing on Diana. [Deployment notes](docs/DEPLOY.md)
 
 ## What nobody can do
 
@@ -73,34 +60,16 @@ voter ──► "unseal my ballot" ──► 2 nodes' partials sealed to the vot
 
 ## Run it
 
-Needs Node 22+, pnpm, Foundry, and the Fhish engine binary (`cd vendor/fhish/packages/engine && cargo build --release`).
+Requires Node 22+, pnpm, Foundry, a running Docker engine and the locally built `fhish-relayer:local` image. Initialise the pinned submodule and install workspace dependencies. This checkout currently uses a local submodule URL.
 
-```bash
-git submodule update --init && pnpm install
+```sh
+git submodule update --init --recursive
+pnpm install --frozen-lockfile
+./scripts/local.sh verify
+./scripts/local.sh app
 ```
 
-```bash
-(cd vendor/fhish/packages/contracts && forge build) && (cd packages/contracts && forge test)
-```
-
-```bash
-node packages/node/src/e2e.mjs
-```
-
-```bash
-node packages/node/src/serve.mjs
-```
-
-```bash
-pnpm --filter @secret-tally/app build && pnpm --filter @secret-tally/app preview
-```
-
-- `e2e.mjs` runs the scripted election and writes `docs/proof/local-e2e.json`.
-- `serve.mjs` runs the local stack with one open election; leave it running.
-- The app is served at http://localhost:5191.
-
-Testnet: [docs/DEPLOY.md](docs/DEPLOY.md). Threat model: [docs/THREAT_MODEL.md](docs/THREAT_MODEL.md).
-Tests: [TESTING.md](TESTING.md).
+The launcher reuses a running Fhish Docker relayer on the standard localhost ports. Otherwise it starts a private development stack from the installed image. The app starts with an empty poll desk on a fresh deployment. Create a poll in the browser, cast a ballot, advance to the closing block and reveal the result. Keep the terminal open while using the app.
 
 ## Credits and original work
 

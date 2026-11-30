@@ -4,7 +4,7 @@
 |---|---|
 | Name | Secret Tally |
 | Category | Encrypted Apps (team of 1–4) |
-| One line | Votes whose running count nobody can see, not even the organiser: ballots encrypted in your browser and signed with your ML-DSA-87 key, counted blind with FHE, decrypted by 2 of 3 nodes at close, and your own ballot sealed back to your ML-KEM-1024 key |
+| One line | The fest's own People's Choice vote hides its counts by promise. Secret Tally hides them by math. |
 | Team | Nick (nickthelegend), Manikanta: **Nick** registers both |
 | Repository | **Nick**: public MIT repo, on his yes. The `vendor/fhish` URL switches to the public Fhish repo at the same time |
 | Video (≤ 3 min) | **Nick**: from docs/FILM.md |
@@ -14,7 +14,8 @@
 
 ## Description
 
-Most "private voting" hides counts by promise. Secret Tally hides them by math:
+The fest's own People's Choice vote hides its counts by promise. Secret Tally hides them by math.
+
 - Your choice is encrypted in your browser and signed with your QoreChain post-quantum key.
 - The contract adds it to encrypted counts that no key can open early; the organiser's attempt is refused on chain.
 - One ballot per registered ML-DSA-87 key.
