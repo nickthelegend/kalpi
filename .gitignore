@@ -4,3 +4,4 @@ codex-run.log
 .env.*
 !.env.example
 node_modules
+deployments/local.json

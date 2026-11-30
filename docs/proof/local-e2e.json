@@ -1,0 +1,183 @@
+{
+ "what": "Secret Tally end-to-end run on the Fhish relayer",
+ "startedAt": "2026-11-30T17:18:57.533Z",
+ "steps": [
+  {
+   "step": "Fhish deployed and SecretTally deployed on it",
+   "sec": 3.6,
+   "tally": "0x2279b7a0a67db372996a5fab50d91eaa73d2ebe6",
+   "executor": "0x5fbdb2315678afecb367f032d93f642f64180aa3",
+   "oracle": "0xdc64a140aa3e981100a9beca4e685f962f0cf6c9",
+   "gas": "1535345"
+  },
+  {
+   "step": "Fhish relayer up: coprocessor and 3 decryption nodes (2 of 3)",
+   "sec": 3.8
+  },
+  {
+   "step": "5 voters: each with an ML-DSA-87 key registered on chain and a QoreSeal key bound to it",
+   "sec": 4.1
+  },
+  {
+   "step": "election created: 3 options, closes in 60 blocks",
+   "sec": 4.1,
+   "id": "1",
+   "closesAt": 81,
+   "gas": "796789"
+  },
+  {
+   "step": "5 ballots cast: encrypted with tfhe WASM, signed with each voter's ML-DSA-87 key",
+   "sec": 4.5,
+   "ballots": [
+    {
+     "voter": "0x025be5828B58d50AB8816F4eEB6D68f657629643",
+     "gas": "1337812",
+     "encryptMs": 6,
+     "ciphertextBytes": 16883
+    },
+    {
+     "voter": "0x5b855B09693b3dA0F1bBf9c08C199e382a94f500",
+     "gas": "1349788",
+     "encryptMs": 1,
+     "ciphertextBytes": 16883
+    },
+    {
+     "voter": "0x22Fd9729478733b787C14fBA6e29F0dE81E300E6",
+     "gas": "1349896",
+     "encryptMs": 1,
+     "ciphertextBytes": 16883
+    },
+    {
+     "voter": "0xC18E24BD6071636F4CA6328E008E8686819085E7",
+     "gas": "1349932",
+     "encryptMs": 1,
+     "ciphertextBytes": 16883
+    },
+    {
+     "voter": "0x1ffE774f39eBC827980322E4DfD81820F640CA6A",
+     "gas": "1349716",
+     "encryptMs": 1,
+     "ciphertextBytes": 16883
+    }
+   ]
+  },
+  {
+   "step": "while voting is open the counts stay sealed, and a key votes once",
+   "sec": 4.6,
+   "refusals": {
+    "organiser asks to decrypt a running count": "NotAllowed",
+    "anyone asks for a public decryption of a running count": "NotPubliclyDecryptable",
+    "the same ML-DSA-87 key votes again": "AlreadyVoted"
+   }
+  },
+  {
+   "step": "voting closed: the committee is asked to decrypt the 3 counts",
+   "sec": 4.7,
+   "tx": "0x7f9567280a7415953e7336c010ba5f4b0358ca2c99faab3699b8e9bbeda68c54"
+  },
+  {
+   "step": "result settled: each count decrypted by 2 of 3 nodes and verified on chain",
+   "sec": 15.9,
+   "results": [
+    2,
+    2,
+    1
+   ],
+   "ballots": 5,
+   "receipts": [
+    {
+     "request": "0",
+     "value": "2",
+     "signers": [
+      0,
+      1
+     ],
+     "receiptHash": "0x0a6c1a63caec6c02c1f9d5487e8a35f498d069a6830cc4f3649fe62fb623ec05"
+    },
+    {
+     "request": "1",
+     "value": "2",
+     "signers": [
+      1,
+      2
+     ],
+     "receiptHash": "0x0f950a03e5b6b8a8bfc4788cb9ad434aca19e9b042ca6283a3787356f60baf3c"
+    },
+    {
+     "request": "2",
+     "value": "1",
+     "signers": [
+      0,
+      2
+     ],
+     "receiptHash": "0x3322d8c3c335e460ee7aab50e4889d9ed5c08e7894520b7664a8252d50ae41a1"
+    }
+   ]
+  },
+  {
+   "step": "every voter unseals their own ballot, sealed to their ML-KEM-1024 key",
+   "sec": 16.6,
+   "receipts": [
+    {
+     "voter": "0x025be582",
+     "voted": 0,
+     "unsealed": 0,
+     "nodes": [
+      0,
+      1
+     ]
+    },
+    {
+     "voter": "0x5b855B09",
+     "voted": 1,
+     "unsealed": 1,
+     "nodes": [
+      0,
+      1
+     ]
+    },
+    {
+     "voter": "0x22Fd9729",
+     "voted": 0,
+     "unsealed": 0,
+     "nodes": [
+      0,
+      1
+     ]
+    },
+    {
+     "voter": "0xC18E24BD",
+     "voted": 2,
+     "unsealed": 2,
+     "nodes": [
+      0,
+      1
+     ]
+    },
+    {
+     "voter": "0x1ffE774f",
+     "voted": 1,
+     "unsealed": 1,
+     "nodes": [
+      0,
+      1
+     ]
+    }
+   ]
+  },
+  {
+   "step": "done",
+   "sec": 16.6
+  }
+ ],
+ "devchain": {
+  "blocks": 98,
+  "txs": 36,
+  "logs": 116,
+  "pqcVerifyCalls": 22,
+  "pqcVerifyTrue": 22,
+  "pqcKeys": 5
+ },
+ "result": "pass",
+ "seconds": 16.6
+}

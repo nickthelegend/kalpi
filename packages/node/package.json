@@ -1,0 +1,19 @@
+{
+  "name": "@secret-tally/node",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "license": "MIT",
+  "description": "Secret Tally scripts on the Fhish relayer: deploy, end-to-end election",
+  "scripts": {
+    "e2e": "node src/e2e.mjs"
+  },
+  "dependencies": {
+    "@fhish/devchain": "workspace:*",
+    "@fhish/node": "workspace:*",
+    "@qorechain/pqc": "0.2.3",
+    "@qorechain/qoreseal": "0.1.0",
+    "node-tfhe": "1.8.2",
+    "viem": "2.37.9"
+  }
+}
