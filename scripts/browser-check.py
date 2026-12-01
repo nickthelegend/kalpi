@@ -4,8 +4,10 @@ import os
 from pathlib import Path
 from playwright.sync_api import expect, sync_playwright
 
-shots = Path(__file__).resolve().parents[1] / "docs" / "shots"
-shots.mkdir(exist_ok=True)
+root = Path(__file__).resolve().parents[1]
+shots = Path(os.environ.get("KALPI_SHOTS", root / "docs" / "shots"))
+base = os.environ.get("KALPI_SITE", "http://127.0.0.1:5191")
+shots.mkdir(parents=True, exist_ok=True)
 question = "Which public space should we improve first?"
 options = ["The neighbourhood library", "Riverside walking paths", "The community garden"]
 
@@ -27,7 +29,7 @@ with sync_playwright() as p:
         assert page.evaluate("document.documentElement.scrollWidth <= innerWidth"), name
         page.screenshot(path=str(shots / name), animations="disabled")
 
-    page.goto("http://127.0.0.1:5191")
+    page.goto(base + "/local")
     page.get_by_role("button", name="Create poll").click()
     page.get_by_label("Poll question").fill(question)
     page.get_by_label("Ballot options").fill("\n".join(options))
@@ -87,11 +89,11 @@ with sync_playwright() as p:
             assert proof["result"] == "pass"
         if slug == "api":
             link = page.get_by_role("link", name="Open the Solidity source")
-            assert "contract SecretTally" in page.request.get(link.evaluate("a => a.href")).text()
-    page.get_by_role("link", name="Ballot desk", exact=True).click()
+            source = page.request.get(link.evaluate("a => a.href")).text()
+            assert "KalpiPoll" in source
+    page.goto(base + "/local")
     expect(page.get_by_role("heading", name=question)).to_be_visible()
 
-    root = shots.parents[1]
     cover = (root / "scripts" / "cover.html").read_text()
     art = base64.b64encode((root / "docs" / "art" / "cover.webp").read_bytes()).decode("ascii")
     cover = cover.replace("../docs/art/cover.webp", "data:image/webp;base64," + art)

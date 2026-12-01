@@ -28,9 +28,12 @@ run(async () => {
   const att = await (await fetch(RELAYER_URL + "/input", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ ty: 5, list, user: relayerHex, app: record.tally }) })).json();
   assert(att.handle && att.proof, "input attestation failed: " + att.error);
   const digest = await pub.readContract({ address: record.tally, abi: abi("SecretTally"), functionName: "ballotDigest", args: [BigInt(record.poll.id), att.handle, v.sender.hex] });
-  const text = "Secret Tally ballot " + digest;
-  const bytes = messagePqSignBytes("qorechain-diana", text);
   const onChain = await pub.readContract({ address: record.tally, abi: abi("SecretTally"), functionName: "walletBallotMessage", args: [BigInt(record.poll.id), att.handle, v.sender.hex] });
+  const prefix = "qorechain-msg-v1|qorechain-diana|";
+  const wire = new TextDecoder().decode(hexToBytes(onChain));
+  assert(wire.startsWith(prefix) && wire.endsWith(digest));
+  const text = wire.slice(prefix.length);
+  const bytes = messagePqSignBytes("qorechain-diana", text);
   assert.equal(toHex(bytes), onChain, "the contract and QoreSign build different message bytes");
   const sig = mldsa87.sign(v.pq.secretKey, bytes);
   assert(pqVerify(v.pq.publicKey, bytes, sig));

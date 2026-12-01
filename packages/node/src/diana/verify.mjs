@@ -138,7 +138,7 @@ const logs = await rpc.getContractEvents({
   eventName: "BallotCast",
   args: { id },
   fromBlock: BigInt(d.election.create.block),
-  toBlock: "latest",
+  toBlock: BigInt(d.election.close.block),
 });
 console.log("On-chain ballots", logs.length);
 if (proof.status === "pass") {
@@ -183,7 +183,7 @@ if (proof.status === "pass") {
     eventName: "Counted",
     args: { id },
     fromBlock: BigInt(d.election.close.block),
-    toBlock: "latest",
+    toBlock: BigInt(Math.max(...proof.counts.map(c => c.transaction.block))),
   });
   assert.equal(counted.length, proof.counts.length);
   assert.equal(new Set(counted.map((l) => l.args.option)).size, election.options);

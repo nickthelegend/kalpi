@@ -1,4 +1,4 @@
-// Secret Tally v2 on qorechain-diana: the contract with voteSigned (ballots signed in the voter's own QoreX wallet),
+// Kalpi v2 on qorechain-diana: the contract with voteSigned (ballots signed in the voter's own QoreX wallet),
 // a dedicated relayer account, and an open judges' poll. Idempotent: every step is recorded by name in
 // docs/proof/diana-v2.json and skipped once it has a block. Keys stay in .data/diana-election (mode 600), never printed.
 //
@@ -19,7 +19,7 @@ import { ROOT, abi, artifact, dep, dir, evmReceipt, get, participant, preflight,
 const recordPath = path.join(ROOT, "docs/proof/diana-v2.json");
 const record = fs.existsSync(recordPath)
   ? JSON.parse(fs.readFileSync(recordPath))
-  : { network: "qorechain-diana", chainId: 9800, purpose: "Secret Tally v2: QoreX wallet ballots relayed by voteSigned, judges' poll", transactions: {} };
+  : { network: "qorechain-diana", chainId: 9800, purpose: "Kalpi v2: QoreX wallet ballots relayed by voteSigned, judges' poll", transactions: {} };
 const save = () => put(recordPath, record);
 const REST = "https://api-testnet.qore.host";
 

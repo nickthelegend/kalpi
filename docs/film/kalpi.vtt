@@ -1,10 +1,10 @@
 WEBVTT
 
 00:00:00.000 --> 00:00:05.000
-The fest’s own People’s Choice vote hides counts by promise.
+Five ballots are in. The poll shows turnout while the choices stay encrypted.
 
 00:00:05.000 --> 00:00:10.000
-Secret Tally hides them by math. A voter seals a choice in their browser.
+A Kalpi voter encrypts a choice in their browser.
 
 00:00:10.000 --> 00:00:14.500
 The browser encrypts the choice. The registered ML-DSA-87 key signs the ballot.
