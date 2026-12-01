@@ -1,4 +1,4 @@
-// "Vote with your own QoreX wallet": the judges' poll on Secret Tally v2. Connects QoreX with the official
+// "Vote with your own QoreX wallet": the judges' poll on Kalpi v2. Connects QoreX with the official
 // @qorechain/qorex-rainbowkit connector, reads the account's registered ML-DSA-87 key with the pqcKeyStatus precompile,
 // encrypts the choice in this tab, has QoreX sign the ballot (signArbitrary, QoreSign message format), checks that
 // signature here against the registered key, and hands it to the relayer, which submits SecretTally.voteSigned.
@@ -16,7 +16,7 @@ import { RPC, V2_POLL, addr, attestBallot, hasVoted, loadV2, n, pqcKeyStatus, se
 
 const config = createConfig({
   chains: [qorechainTestnet],
-  connectors: connectorsForWallets([{ groupName: "QoreChain", wallets: [() => qorexWallet({ pollAccountsOnFocus: true })] }], { appName: "Secret Tally", projectId: "secret-tally" }),
+  connectors: connectorsForWallets([{ groupName: "QoreChain", wallets: [() => qorexWallet({ pollAccountsOnFocus: true })] }], { appName: "Kalpi", projectId: "kalpi" }),
   transports: { [qorechainTestnet.id]: http(RPC) },
 });
 const queryClient = new QueryClient();
@@ -60,7 +60,7 @@ function pqSignatureFrom(res) {
 
 const STEPS = [
   ["key", "Your registered ML-DSA-87 key", "read from the pqcKeyStatus precompile"],
-  ["seal", "Encrypt your choice in this tab", "TFHE under Diana’s network key, attested to the relayer"],
+  ["seal", "Encrypt and prove your choice in this tab", "TFHE with a zero-knowledge input proof, attested to the relayer"],
   ["sign", "Sign the ballot in QoreX", "signArbitrary, checked here against your registered key"],
   ["relay", "Relayed to voteSigned", "Diana checks pqcKeyStatus and pqcVerify again, then counts it"],
 ];
@@ -107,14 +107,15 @@ function Judges() {
         setRelay(rs);
       }
       if (!rs.ready) throw new Error("The relayer is out of test QOR for gas right now.");
-      const sealed = await sealChoice(choice);
+      const sealed = await sealChoice(choice, { user: rs.relayer, app: v2.tally });
       const att = await attestBallot(sealed, rs.relayer, v2.tally);
       if (!att.ok) throw new Error("The coprocessor’s attestation did not verify against the executor’s pinned key.");
-      setRun((r) => ({ ...r, seal: { bytes: sealed.bytes, ms: sealed.ms, handle: att.handle } }));
+      setRun((r) => ({ ...r, seal: { bytes: sealed.bytes, ms: sealed.ms, proven: sealed.proven, handle: att.handle } }));
 
       step = "sign";
       if (typeof q.signArbitrary !== "function") throw new Error("This QoreX build has no message signing (signArbitrary). Update QoreX, then try again.");
       const { digest, message } = await v2Digest(att.handle, voter);
+      // The v2 contract (deployed before the rename to Kalpi) rebuilds exactly this text, so it keeps its original words.
       const text = "Secret Tally ballot " + digest;
       const bytes = messagePqSignBytes(QORECHAIN_TESTNET_CHAIN_ID, text);
       if (toHex(bytes) !== message) throw new Error("The contract and QoreSign disagree on the message bytes; not signing.");
@@ -149,7 +150,7 @@ function Judges() {
     <section className="l-sec" id="judges">
       <header className="l-head l-head-art">
         <div>
-          <p className="kicker">Judges’ poll · Secret Tally v2</p>
+          <p className="kicker">Judges’ poll · Kalpi v2</p>
           <h2>Vote with your own <em>QoreX wallet.</em></h2>
           <p>QoreX signs your ballot with your account’s registered ML-DSA-87 key. QoreX cannot send EVM transactions yet, so a relayer pays the gas; it cannot change, redirect or replay your ballot, because Diana checks your key and signature itself.</p>
         </div>
@@ -199,7 +200,7 @@ function Judges() {
                     <div>
                       <b>{title}</b><small>{sub}</small>
                       {k === "key" && done && <code>{done.bech32} · key {short(done.keyHash, 6)} · registered and proven</code>}
-                      {k === "seal" && done && <code>{n(done.bytes)} bytes in {n(done.ms)} ms · handle {short(done.handle, 8)}</code>}
+                      {k === "seal" && done && <code>{n(done.bytes)} bytes in {n(done.ms)} ms{done.proven ? " · ZK proof" : ""} · handle {short(done.handle, 8)}</code>}
                       {k === "sign" && done && <code>“{done.text.slice(0, 40)}…” · ML-DSA-87 signature {n(done.sigBytes)} B · verified against your key</code>}
                       {k === "relay" && done && <code>voteSigned at block {n(done.block)} · {n(done.gasUsed)} gas · ballots now {done.ballots}</code>}
                     </div>

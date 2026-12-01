@@ -6,7 +6,7 @@ import {
 } from "./diana.js";
 import "./design.css";
 
-const REPO = "https://github.com/nickthelegend/secret-tally";
+const REPO = "https://github.com/nickthelegend/kalpi";
 const Wallet = lazy(() => import("./Wallet.jsx"));
 const voters = Object.keys(proof.ballots ?? {}).sort();
 const lastBallotBlock = Math.max(...(deployment.election.ballots ?? []).map((b) => b.block));
@@ -40,7 +40,7 @@ export default function Public() {
   const receipt = new URLSearchParams(location.search).get("receipt");
   const live = useLive();
   useEffect(() => {
-    document.title = receipt ? "Oracle receipt · Secret Tally" : "Secret Tally · counted in the dark";
+    document.title = receipt ? "Oracle receipt · Kalpi" : "Kalpi · the ballot box nobody can peek into";
   }, [receipt]);
   if (receipt) return <div className="site"><AppBar live={live} /><ReceiptPage hash={receipt} /><Footer /></div>;
   return (
@@ -85,16 +85,9 @@ export default function Public() {
 // ---------------------------------------------------------------- brand, nav, footer
 
 export function Mark({ size = 30 }) {
-  return (
-    <svg className="mark" viewBox="0 0 32 32" width={size} height={size} aria-hidden="true">
-      <rect width="32" height="32" rx="8" fill="#120f19" />
-      <rect x="7" y="11" width="18" height="15" rx="3.5" fill="#6b55e0" opacity=".9" />
-      <path d="M11 15.5h10M11 19h10M11 22.5h10M14 13v11M18 13v11" stroke="#5fe3b8" strokeOpacity=".55" strokeWidth="1" />
-      <rect x="10.5" y="8.6" width="11" height="2.8" rx="1.4" fill="#5fe3b8" />
-    </svg>
-  );
+  return <img className="mark" src="/brand/kalpi-mark.webp" width={size} height={size} alt="" aria-hidden="true" />;
 }
-const Wordmark = ({ sm }) => <a className={`wordmark ${sm ? "wordmark--sm" : ""}`} href="/"><Mark /><b>Secret Tally</b></a>;
+const Wordmark = ({ sm }) => <a className={`wordmark ${sm ? "wordmark--sm" : ""}`} href="/" aria-label="Kalpi, home"><Mark size={sm ? 30 : 34} /><b>Kalpi</b></a>;
 const LINKS = [["The poll", "#poll"], ["Vote with QoreX", "#judges"], ["Register", "#register"], ["Reveal", "#reveal"], ["Receipts", "#receipts"], ["Verify", "#verify"], ["Docs", "/docs"]];
 
 function LivePill({ live }) {
@@ -130,12 +123,12 @@ export function Footer() {
   return (
     <footer className="l-foot">
       <div className="l-foot-in">
-        <div className="l-foot-brand"><Wordmark sm /><p>Encrypted ballots on QoreChain, built on Fhish. Nobody, the organiser included, can read a running count.</p></div>
+        <div className="l-foot-brand"><Wordmark sm /><p><b>The ballot box nobody can peek into.</b> Encrypted ballots on QoreChain, built on Fhish. Kalpi (קלפי) is Hebrew for ballot box.</p></div>
         <div><h4>Product</h4><a href="/#poll">The live poll</a><a href="/#desk">Voting desk</a><a href="/#receipts">Open my ballot</a><a href="/local">Local full flow</a></div>
         <div><h4>Docs</h4><a href="/docs/how-it-works">How it works</a><a href="/docs/verify">Verify in 5 minutes</a><a href="/docs/threat-model">Threat model</a><a href="/docs/api">API reference</a></div>
         <div><h4>On chain</h4><a href={addr(deployment.tally)}>SecretTally {short(deployment.tally, 4)} ↗</a><a href={addr(f.oracle)}>Decryption oracle ↗</a><a href={EXPLORER}>QoreChain explorer ↗</a><a href={REPO}>Source on GitHub ↗</a></div>
       </div>
-      <p className="l-legal">MIT licence · qorechain-diana testnet, test QOR only · 3D art generated with ChatGPT · design system from Seter</p>
+      <p className="l-legal">MIT licence · qorechain-diana testnet, test QOR only · formerly Secret Tally · 3D art and logo generated with ChatGPT · design system from Seter</p>
     </footer>
   );
 }
@@ -154,7 +147,7 @@ function Hero({ live }) {
         <div className="hero-copy">
           <LivePill live={live} />
           <p className="hero-pre">The fest’s own People’s Choice vote hides its counts by promise.</p>
-          <h1>Secret Tally hides them by <em>math.</em></h1>
+          <h1>Kalpi hides them by <em>math.</em></h1>
           <p className="hero-lede">Every ballot is encrypted in the voter’s browser and added up while still encrypted. Nobody, the organiser included, can read a running count. Two of three committee keys must sign before a total opens.</p>
           <div className="hero-cta">
             <a className="btn btn-primary btn-lg" href="#desk">Seal a test ballot <Arr /></a>
@@ -386,7 +379,7 @@ function Timeline({ poll }) {
 // ---------------------------------------------------------------- the voting desk (real cryptography in this tab)
 
 const STEPS = [
-  ["seal", "Encrypt in this tab", "TFHE (tfhe-rs 1.8.2 WASM) under Diana’s network key"],
+  ["seal", "Encrypt and prove in this tab", "TFHE (tfhe-rs 1.8.2 WASM) under Diana’s network key, with the zero-knowledge input proof the relayer requires"],
   ["attest", "Coprocessor attests the ciphertext", "ML-DSA-87, checked against the key pinned in the executor"],
   ["sign", "Sign the contract’s ballot digest", "a fresh ML-DSA-87 key made in this tab"],
   ["ask", "Ask Diana whether it would count", "eth_call: nothing is sent, nothing is paid"],
@@ -403,7 +396,7 @@ function Desk({ poll, relayer }) {
     let step = "seal";
     try {
       const who = await visitor();
-      const sealed = await sealChoice(choice);
+      const sealed = await sealChoice(choice, { user: who.address, app: deployment.tally });
       setRun((r) => ({ ...r, who, seal: sealed }));
       step = "attest";
       const att = await attestBallot(sealed, who.address);
@@ -451,7 +444,7 @@ function Desk({ poll, relayer }) {
               <span className="tick" aria-hidden="true">{done ? "✓" : failed ? "!" : i + 1}</span>
               <div>
                 <b>{title}</b><small>{sub}</small>
-                {k === "seal" && done && <code>{n(done.bytes)} bytes in {n(done.ms)} ms · network key {n(done.keyBytes)} B</code>}
+                {k === "seal" && done && <code>{n(done.bytes)} bytes in {n(done.ms)} ms · {done.proven ? `ZK proof against a ${n(done.crsBytes)} B CRS` : `network key ${n(done.keyBytes)} B`}</code>}
                 {k === "attest" && done && <code>handle {short(done.handle, 8)} · signature {n(done.sigBytes)} B · key matches the executor pin</code>}
                 {k === "sign" && done && <code>ballotDigest {short(done.digest, 8)} · signature {n(done.sigBytes)} B in {n(done.ms)} ms · verified</code>}
                 {k === "ask" && done && <code>{done.accepted ? "Diana would accept this ballot" : `Diana answered ${done.name ?? done.message}`}</code>}
@@ -529,6 +522,7 @@ function Register({ poll }) {
               ))}
             </ol>
           )}
+          <PeekCounter checks={checks} />
           <p className="runlist-foot">Each line is an <code>eth_call</code> to the oracle at <a className="tx" href={addr(deployment.fhish.oracle)}>{short(deployment.fhish.oracle, 4)}</a> from <a className="tx" href={addr(organiser)}>{short(organiser, 4)}</a>. NotAllowed: the organiser is not on the count’s access list. NotPubliclyDecryptable: a count can only be published after close.</p>
         </div>
       </div>
@@ -538,8 +532,28 @@ function Register({ poll }) {
 
 // ---------------------------------------------------------------- reveal (night verdict cards, gold counts)
 
+function PeekCounter({ checks }) {
+  const refused = checks ? checks.filter((c) => c.r.refused).length : null;
+  return (
+    <div className="counter">
+      <div><span className="label">Peek attempts refused</span><b className="num">{refused ?? "…"}</b><small>just now, by Diana (eth_call, nothing recorded)</small></div>
+      <div><span className="label">Recorded on chain</span><b className="num dim">—</b><small>a public counter of refused peeks arrives with the next Kalpi contract</small></div>
+    </div>
+  );
+}
+
+function RevealMode({ mode, setMode }) {
+  return (
+    <div className="seg" role="radiogroup" aria-label="Reveal mode">
+      <button role="radio" aria-checked={mode === "all"} className={mode === "all" ? "on" : ""} onClick={() => setMode("all")}>Every count</button>
+      <button role="radio" aria-checked={mode === "winner"} className={mode === "winner" ? "on" : ""} onClick={() => setMode("winner")}>Winner only</button>
+    </div>
+  );
+}
+
 function Reveal({ poll }) {
   const { labels, results, counts, e } = poll;
+  const [mode, setMode] = useState("all");
   return (
     <section className="l-sec" id="reveal">
       <header className="l-head l-head-art">
@@ -550,7 +564,16 @@ function Reveal({ poll }) {
         </div>
         <Obj name="threshold-disc" size={120} className="l-head-obj obj-float" />
       </header>
-      {!e.finalised ? (
+      <div className="mode-row"><RevealMode mode={mode} setMode={setMode} /><span className="envelope-note">Poll #{String(POLL_ID)} was created in <b>every count</b> mode.</span></div>
+      {mode === "winner" ? (
+        <div className="state state-setup">
+          <span className="state-mark">1</span>
+          <div>
+            <h3>Winner-only polls are not on Diana yet</h3>
+            <p>In this mode the committee opens a single result, the winning option, computed while encrypted (an FHE argmax). The counts themselves are never revealed, not even after close. It ships with the next Kalpi contract; this view will list those polls when the first one exists.</p>
+          </div>
+        </div>
+      ) : !e.finalised ? (
         <div className="state"><span className="state-mark">…</span><div><h3>{e.closed ? "The committee is signing the counts open" : "Counts open after the poll closes"}</h3><p>{e.closed ? "Each option settles when two nodes sign it." : `The poll closes at block ${n(e.closesAt)}.`}</p></div></div>
       ) : (
         <div className="reveal-grid">

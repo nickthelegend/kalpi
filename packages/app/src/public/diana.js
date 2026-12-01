@@ -1,6 +1,6 @@
 // The public site's data: everything is read live from qorechain-diana (EVM chain 9800) and the hosted Fhish
 // relayer; the deployment record only supplies addresses and the transaction list to link to the explorer.
-import { createPublicClient, decodeAbiParameters, decodeFunctionResult, defineChain, encodeFunctionData, getAddress, hexToBytes, http, keccak256, parseAbi, toHex } from "viem";
+import { createPublicClient, decodeAbiParameters, decodeFunctionResult, defineChain, encodeAbiParameters, encodeFunctionData, getAddress, hexToBytes, http, keccak256, parseAbi, parseAbiParameters, toHex } from "viem";
 import deployment from "../../../../deployments/diana.json";
 import proof from "../../../../docs/proof/diana-e2e.json";
 import v2 from "../../../../docs/proof/diana-v2.json";
@@ -118,22 +118,52 @@ export async function visitor() {
 }
 
 let tfhe = null;
-let networkKey = null;
-/** Step 1. Encrypt the choice under Diana's network key, in this tab, with tfhe 1.8.2 WASM. */
-export async function sealChoice(choice) {
+let inputKeys = null;
+const ZK_SCHEME = "fhish-tfhe-zkv2-1";
+/** The relayer's input rule, network key and (for proven inputs) CRS, each checked against the hashes it publishes. */
+async function loadInputKeys() {
+  const st = await fetch(`${RELAYER}/status`, { signal: AbortSignal.timeout(15_000) }).then((r) => (r.ok ? r.json() : Promise.reject(new Error(`The Diana relayer status answered HTTP ${r.status}.`))));
+  const scheme = st.inputProofScheme ?? "legacy";
+  if (scheme !== "legacy" && scheme !== ZK_SCHEME) throw new Error(`The Diana relayer asks for an input scheme this page does not know (${scheme}).`);
+  const get = async (route) => {
+    const r = await fetch(`${RELAYER}${route}`, { signal: AbortSignal.timeout(30_000) });
+    if (!r.ok) throw new Error(`The Diana relayer did not serve ${route} (HTTP ${r.status}).`);
+    return new Uint8Array(await r.arrayBuffer());
+  };
+  const [key, crs] = await Promise.all([get("/keys/public"), scheme === ZK_SCHEME ? get("/keys/crs") : null]);
+  if (scheme === ZK_SCHEME && (keccak256(key) !== st.inputKeyHash || keccak256(crs) !== st.inputCrsHash)) {
+    throw new Error("The relayer's network key or CRS does not match the hashes it publishes; not encrypting.");
+  }
+  return { scheme, key, crs, keyBytes: key.length, crsBytes: crs?.length ?? 0 };
+}
+
+/** Step 1. Encrypt the choice under Diana's network key in this tab (tfhe 1.8.2 WASM). When the relayer requires
+ *  proven inputs (fhish-tfhe-zkv2-1), also build the TFHE zero-knowledge proof bound to the user, app, executor and
+ *  chain that will receive it, exactly as the Fhish SDK does. */
+export async function sealChoice(choice, { user, app }) {
   if (!RELAYER) throw new Error("Setup required: the deployment record has no Diana relayer URL.");
   tfhe ??= await import("tfhe").then(async (m) => (await m.default(), m));
-  if (!networkKey) {
-    const r = await fetch(`${RELAYER}/keys/public`, { signal: AbortSignal.timeout(20_000) });
-    if (!r.ok) throw new Error(`The Diana relayer did not serve its network key (HTTP ${r.status}).`);
-    const bytes = new Uint8Array(await r.arrayBuffer());
-    networkKey = { key: tfhe.TfheCompactPublicKey.safe_deserialize(bytes, 1n << 30n), bytes: bytes.length };
-  }
+  inputKeys ??= loadInputKeys().catch((e) => { inputKeys = null; throw e; });
+  const k = await inputKeys;
+  const limit = 1n << 30n;
   const t = performance.now();
-  const b = tfhe.CompactCiphertextList.builder(networkKey.key);
+  const pk = tfhe.TfheCompactPublicKey.safe_deserialize(k.key, limit);
+  const b = tfhe.CompactCiphertextList.builder(pk);
   b.push_u64(BigInt(choice));
-  const list = b.build().safe_serialize(1n << 30n);
-  return { hex: toHex(list), bytes: list.length, ms: Math.round(performance.now() - t), keyBytes: networkKey.bytes };
+  let list, crs;
+  try {
+    if (k.scheme === ZK_SCHEME) {
+      const domain = keccak256(encodeAbiParameters(parseAbiParameters("string,uint256,address,address,address,uint8"), [ZK_SCHEME, BigInt(deployment.chainId), deployment.fhish.executor, user, app, 5]));
+      crs = tfhe.CompactPkeCrs.safe_deserialize(k.crs, limit);
+      list = b.build_with_proof_packed(crs, hexToBytes(domain), tfhe.ZkComputeLoad.Verify);
+    } else {
+      list = b.build();
+    }
+    const bytes = list.safe_serialize(limit);
+    return { hex: toHex(bytes), bytes: bytes.length, ms: Math.round(performance.now() - t), keyBytes: k.keyBytes, proven: k.scheme === ZK_SCHEME, crsBytes: k.crsBytes };
+  } finally {
+    list?.free?.(); crs?.free?.(); pk.free?.();
+  }
 }
 
 /** Step 2. The Diana coprocessor expands and attests the ciphertext with its ML-DSA-87 key; we check that
