@@ -1,0 +1,156 @@
+[
+  {
+    "shot": "opening",
+    "source": "diana-open",
+    "in": 1.19,
+    "seconds": 5,
+    "cropTop": 0,
+    "videoFilter": "crop=1280:560:0:0,fps=24,setsar=1",
+    "timelineStart": 0,
+    "originalRecordingSHA256": "a7dc163eb019d00cead9aed9c46c22cfe484905b9a762d2d535d1f53c9d20914",
+    "sourceURL": "http://127.0.0.1:5193/diana"
+  },
+  {
+    "shot": "cast",
+    "source": "local",
+    "in": 0.8400000000000001,
+    "seconds": 5,
+    "cropTop": 45,
+    "videoFilter": "crop=1280:560:0:45,fps=24,setsar=1",
+    "timelineStart": 5,
+    "originalRecordingSHA256": "f9600329cceecfc1ab823031d8e9286e1e4ea9d29d4f0f915f88e3299f4bde6d",
+    "sourceURL": "http://127.0.0.1:5191/"
+  },
+  {
+    "shot": "encryption",
+    "source": "local",
+    "in": 6.3100000000000005,
+    "seconds": 4.5,
+    "cropTop": 90,
+    "videoFilter": "crop=1280:560:0:90,fps=24,setsar=1,trim=duration=3.85,tpad=stop_mode=clone:stop_duration=0.75",
+    "timelineStart": 10,
+    "originalRecordingSHA256": "f9600329cceecfc1ab823031d8e9286e1e4ea9d29d4f0f915f88e3299f4bde6d",
+    "sourceURL": "http://127.0.0.1:5191/"
+  },
+  {
+    "shot": "binding",
+    "source": "explorer-binding",
+    "in": 2.27,
+    "seconds": 6,
+    "cropTop": 5,
+    "videoFilter": "crop=1280:560:0:5,fps=24,setsar=1",
+    "timelineStart": 14.5,
+    "originalRecordingSHA256": "d8c70f4ce960219829b88d7913b5ebd2bd35ff3bcf7b377a849c2d1530970d94",
+    "sourceURL": "https://explore.qore.network/tx/6951216C603CED89E67DFEA90341F67F06DFEE5FE2DF9EF181FBED305010D8C0"
+  },
+  {
+    "shot": "vote",
+    "source": "retake-vote",
+    "in": 1.75,
+    "seconds": 5.5,
+    "cropTop": 0,
+    "videoFilter": "crop=1280:560:0:0,fps=24,setsar=1",
+    "timelineStart": 20.5,
+    "originalRecordingSHA256": "6af03b2316ec347be6ded3b6579cb9e46077d34894efd019109b843cff8dfdc0",
+    "sourceURL": "https://explore.qore.network/tx/F9FB53D52B3A5877CE3A59C3B7B6352BD84E482CE6CE0F9B57A2DE20AE6777B1"
+  },
+  {
+    "shot": "hidden",
+    "source": "diana-open",
+    "in": 6.94,
+    "seconds": 5.5,
+    "cropTop": 90,
+    "videoFilter": "crop=1280:560:0:90,fps=24,setsar=1",
+    "timelineStart": 26.0,
+    "originalRecordingSHA256": "a7dc163eb019d00cead9aed9c46c22cfe484905b9a762d2d535d1f53c9d20914",
+    "sourceURL": "http://127.0.0.1:5193/diana"
+  },
+  {
+    "shot": "close",
+    "source": "retake-close",
+    "in": 2.35,
+    "seconds": 5.5,
+    "cropTop": 0,
+    "videoFilter": "crop=1280:560:0:0,fps=24,setsar=1",
+    "timelineStart": 31.5,
+    "originalRecordingSHA256": "f5f9bcb3df6ed9617458f94e34b406b253da4af5d49589af1812e0dc48f32a14",
+    "sourceURL": "https://explore.qore.network/tx/2A89477750438D75494CFDDD78E53FBD035E23DCC3927117EAA5B557E62E1082"
+  },
+  {
+    "shot": "quorum",
+    "source": "explorer-quorum",
+    "in": 2.1,
+    "seconds": 3,
+    "cropTop": 0,
+    "videoFilter": "crop=1280:560:0:0,fps=24,setsar=1",
+    "timelineStart": 37.0,
+    "originalRecordingSHA256": "bfd437d7ba2cba21bc2d39f239bbf085b3493234880c1894313267aada750334",
+    "sourceURL": "https://explore.qore.network/tx/0F135DB96DC463CCC8E2077243E1A5226207512B9E82F9B17CD532B1FCC685D2"
+  },
+  {
+    "shot": "signed",
+    "source": "count-event",
+    "in": 2.87,
+    "seconds": 4,
+    "cropTop": 0,
+    "videoFilter": "crop=1280:560:0:0,fps=24,setsar=1",
+    "timelineStart": 40.0,
+    "originalRecordingSHA256": "6a122ec1a2f9210788a8c0b04442a5a051ab329d62f37940be3deea1136f780e",
+    "sourceURL": "http://127.0.0.1:5193/diana?receipt=0xd895d7a82a1af42db66968b23f6b1f357e819d00e097e8d54e8c428a61e22931"
+  },
+  {
+    "shot": "count",
+    "source": "diana-final",
+    "in": 8.42,
+    "seconds": 5,
+    "cropTop": 95,
+    "videoFilter": "crop=1280:560:0:95,fps=24,setsar=1",
+    "timelineStart": 44.0,
+    "originalRecordingSHA256": "a636cc737c7365e68ff7a68acc89bc0c5551ff53ec7820f7d3be14d072949799",
+    "sourceURL": "http://127.0.0.1:5193/diana"
+  },
+  {
+    "shot": "private",
+    "source": "local",
+    "in": 28.779999999999998,
+    "seconds": 5,
+    "cropTop": 36,
+    "videoFilter": "crop=740:324:40:'if(lt(t,1.63),36,230)',scale=1280:560,fps=24,setsar=1",
+    "timelineStart": 49.0,
+    "originalRecordingSHA256": "f9600329cceecfc1ab823031d8e9286e1e4ea9d29d4f0f915f88e3299f4bde6d",
+    "sourceURL": "http://127.0.0.1:5191/"
+  },
+  {
+    "shot": "request",
+    "source": "explorer-request",
+    "in": 2.13,
+    "seconds": 3,
+    "cropTop": 0,
+    "videoFilter": "crop=1280:560:0:0,fps=24,setsar=1",
+    "timelineStart": 54.0,
+    "originalRecordingSHA256": "8eee46087901064f38ffaabb4d73870ab1e2d226482b1e28106c28f9db2ada01",
+    "sourceURL": "https://explore.qore.network/tx/F2FC05BA9D6DF4F03A84C5C2860A59C68DD1985205033CEB0F4C14402FDA7FF6"
+  },
+  {
+    "shot": "recipient",
+    "source": "voter-event",
+    "in": 1.71,
+    "seconds": 4,
+    "cropTop": 0,
+    "videoFilter": "crop=1280:560:0:0,fps=24,setsar=1",
+    "timelineStart": 57.0,
+    "originalRecordingSHA256": "8fd0b4b704d65f25bcc7ee1a73fbbb13836cdc1c29a3b023ed0578a597337a45",
+    "sourceURL": "http://127.0.0.1:5193/diana?receipt=0x66f3a3f46d54f1f4f8aa84a84f318f027fe26b4c9350dd17f77e5ace6b709a15"
+  },
+  {
+    "shot": "checks",
+    "source": "diana-final",
+    "in": 14.42,
+    "seconds": 5,
+    "cropTop": 105,
+    "videoFilter": "crop=1280:560:0:105,fps=24,setsar=1",
+    "timelineStart": 61.0,
+    "originalRecordingSHA256": "a636cc737c7365e68ff7a68acc89bc0c5551ff53ec7820f7d3be14d072949799",
+    "sourceURL": "http://127.0.0.1:5193/diana"
+  }
+]

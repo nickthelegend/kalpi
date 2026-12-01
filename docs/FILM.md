@@ -1,15 +1,22 @@
-# Film plan · 2 minutes 15 seconds
+# Secret Tally submission film
 
-Start recording on the live ballot desk with a real poll open and the local devchain label visible. Create the question in the app before the take. Use one browser profile throughout so the voter can reopen their receipt.
+The film opens on Diana poll 2 with five ballots in and the counts still sealed. The voting desk shows the separate local browser election. Diana voters used the command-line client and the same registered-key protocol. The network label stays visible through every cut. [Watch the captioned film](film/secret-tally.mp4) · [Review](film/REVIEW.md)
 
-| Time | Picture and action | Voice |
+| Start | On screen | Evidence |
 |---|---|---|
-| 0:00–0:12 | Open on the poll question. Select a choice and press **Seal & cast ballot**. Keep the encryption record in frame. | “The fest's own People's Choice vote hides its counts by promise. Secret Tally hides them by math.” |
-| 0:12–0:32 | Hold on the measured ciphertext size, encryption time and inclusion block. Switch voter and show the public turnout. | “My browser encrypts the choice and signs the ballot with my registered post-quantum key. Everyone can see another ballot arrived. The option counts stay encrypted.” |
-| 0:32–0:48 | Cast the second ballot, then press **Try to peek as organiser**. Read the actual oracle response. | “The organiser gets the same view. Asking the oracle for a running count returns NotAllowed.” |
-| 0:48–1:17 | **Advance to closing block**, then **Close & reveal**. Show the wait for settlement and the final numbers from this take. | “On this local devchain I can advance the clock. Once voting ends, the oracle requests each count. Two committee members must sign before the result is accepted.” |
-| 1:17–1:36 | Expand one **Signer receipts** row. Hold on the option, actual node indices, block and receipt hash. | “This receipt belongs to this option. Its signer list and transaction let you check who authorised the reveal.” |
-| 1:36–1:58 | As the second voter, press **Unseal my ballot**. Show the opened choice and the two verified envelope signatures. | “The nodes seal their shares to my registered ML-KEM key. My tab verifies their signatures and combines the shares to recover my own choice.” |
-| 1:58–2:15 | Brief cut to the passing e2e transcript with the three refusals and five matching receipts. Finish on the actual poll. | “The five-voter run is reproducible. Secret Tally runs on Fhish, on the local QoreChain devchain.” |
+| 0:00 | Five ballots on the live Diana register while voting is open | [Poll opening](https://explore.qore.network/tx/EBDEA8D69E05BC9033399B96CF8C0BBE015FB306FBA6A0EC7BE4C2317497B5E9) |
+| 0:05 | A voter chooses and seals a ballot in the local browser | [Voting desk](../packages/app/src/App.jsx) |
+| 0:10 | The local browser records TFHE encryption, signing and inclusion | [Browser client](../vendor/fhish/packages/dashboard/src/lib/fhish.js) |
+| 0:14.5 | Voter 1 registers a recipient key on Diana | [Registration](https://explore.qore.network/tx/6951216C603CED89E67DFEA90341F67F06DFEE5FE2DF9EF181FBED305010D8C0) |
+| 0:20.5 | Voter 3’s encrypted ballot lands in block 11,078,678 | [Ballot](https://explore.qore.network/tx/F9FB53D52B3A5877CE3A59C3B7B6352BD84E482CE6CE0F9B57A2DE20AE6777B1) |
+| 0:26 | The organiser asks for a running count. The oracle returns `NotAllowed` | [Pre-close calls](proof/diana-e2e.json) |
+| 0:31.5 | Poll 2 closes in block 11,078,969 | [Close](https://explore.qore.network/tx/2A89477750438D75494CFDDD78E53FBD035E23DCC3927117EAA5B557E62E1082) |
+| 0:37 | Diana accepts the reading room count signed by nodes 0 and 2 | [Threshold receipt](https://explore.qore.network/tx/0F135DB96DC463CCC8E2077243E1A5226207512B9E82F9B17CD532B1FCC685D2) |
+| 0:40 | The app decodes the accepted count and committee signatures from the live oracle event | [Decoder](../packages/app/src/DianaReceipt.jsx) |
+| 0:44 | The Diana register shows 1 reading room, 4 riverside stage and 0 community garden | [Final count to settle](https://explore.qore.network/tx/391EAD9138E5E6A89D4020FDF1BEDE06BE3576F07913B16DD4CEF2DCA49C239A) |
+| 0:49 | Bob opens his own receipt in the local browser | [Unsealing implementation](../packages/app/src/App.jsx) |
+| 0:54 | Voter 3 requests their private Diana receipt | [Request](https://explore.qore.network/tx/F2FC05BA9D6DF4F03A84C5C2860A59C68DD1985205033CEB0F4C14402FDA7FF6) |
+| 0:57 | The decoded request identifies the voter, encrypted ballot handle and recipient key hash | [Event decoder](../packages/app/src/DianaReceipt.jsx) |
+| 1:01 | All five clients verified their opened choices privately | [Client match records](proof/diana-e2e.json) |
 
-Use actual values and signer indices from the recording. Keep the local network label in the crop and the runtime pause visible at close. Record a fresh poll for a retake.
+The HyperFrames project contains the trimmed Playwright footage, caption tracks, fonts and instrumental score. The shot manifest records the originating URL, recording fingerprint, crop and in-point. [Editable timeline](film/edit/index.html) · [Shot manifest](film/edit/sources.json)
