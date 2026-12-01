@@ -1,0 +1,43 @@
+{
+  "network": "qorechain-diana",
+  "chainId": 9800,
+  "tally": "0x6e8d7af090a979a0a8fdfccce2b96a5231c795ca",
+  "deployedAt": 11076178,
+  "deployer": "0xB0b16D97D7b930711D23F6fA2D9A03e44CbC0343",
+  "deployment": {
+    "hash": "0xfcb6268fcbe7e4932bb4e1fd28f52165508b1b382b1c2bc49294e919a073763b",
+    "nativeHash": "B2D40B595065B4BE4DA3C516B3D707C301FDFBEC5462D3540B5CDF1F021542A0",
+    "block": 11076178,
+    "gasUsed": "1679266",
+    "feeQor": "0.188917425",
+    "explorer": "https://explore.qore.network/tx/B2D40B595065B4BE4DA3C516B3D707C301FDFBEC5462D3540B5CDF1F021542A0",
+    "contractAddress": "0x6e8d7af090a979a0a8fdfccce2b96a5231c795ca"
+  },
+  "runtimeCodeHash": "0xdad4dc46041373d9394d0663c0a4d5ba489a4f797689b98945565151dc3ec130",
+  "creationBytecodeHash": "0x899f661d90b88e7bf5f228469879189de54946377a255f2877d8199973a3e61a",
+  "constructorArguments": [
+    "0x837f8277c539211ab45316381c61dc2f372a4b76",
+    "0x02e87d3209d935260d02701a1f1809ae9c0dfae5"
+  ],
+  "fhish": {
+    "executor": "0x837f8277c539211ab45316381c61dc2f372a4b76",
+    "oracle": "0x02e87d3209d935260d02701a1f1809ae9c0dfae5",
+    "committee": "0x9e14ce235494f7c313265bc889d5f3719f4455b8",
+    "settlement": "0xc0f79c4479cc3926334d4a836080e1daade2f1aa",
+    "sealKeys": "0xf158e1dae24bc4102e168c3c460d86b3db00790b",
+    "keySetId": "7765a313ed29741345c0991f8c90f83eedca87672b3d2c561a75fe9149297e4e"
+  },
+  "proof": "../docs/proof/diana-e2e.json",
+  "election": {
+    "id": "1",
+    "create": {
+      "hash": "0xc62b807ce4716f8ab0498734d5e22b72a642e059b2f0cfcbf06a93fc8a74ef76",
+      "nativeHash": "0BA0B60493389A5A40BDBF0187F055AB0D7E9D26D439AE2EDB300FD6137ACD43",
+      "block": 11076330,
+      "gasUsed": "873359",
+      "feeQor": "0.0982528875",
+      "explorer": "https://explore.qore.network/tx/0BA0B60493389A5A40BDBF0187F055AB0D7E9D26D439AE2EDB300FD6137ACD43"
+    },
+    "closesAt": 11076630
+  }
+}
