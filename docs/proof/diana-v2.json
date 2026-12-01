@@ -146,6 +146,35 @@
       "feeQor": "0.15462495",
       "from": "0x3ce6f34e0380ff2e9b867bbfcd5b7e7aca4ad3a5",
       "how": "scripts/qorex-e2e.mjs against https://secret-tally-qorechain.vercel.app (Vercel /api/relay) with @qorechain/qorex-wallet-mock as test judge 1; the 375 px run was then refused with 'already voted'"
+    },
+    "fund.testJudge2": {
+      "hash": "16A09BFCFB4AB5D218793713CF99E3D0E6C2681268E29441E83FDE8721030907",
+      "block": 11103846,
+      "gasUsed": "200959",
+      "feeUqor": "22606",
+      "explorer": "https://explore.qore.network/tx/16A09BFCFB4AB5D218793713CF99E3D0E6C2681268E29441E83FDE8721030907"
+    },
+    "fund.testJudge2.topUp": {
+      "hash": "27F14B1DD1AFFB32A2D247FEA0B6F77AC4B2D1188547C5CEF3EDE0E14F89F701",
+      "block": 11103849,
+      "gasUsed": "187274",
+      "feeUqor": "21101",
+      "explorer": "https://explore.qore.network/tx/27F14B1DD1AFFB32A2D247FEA0B6F77AC4B2D1188547C5CEF3EDE0E14F89F701"
+    },
+    "testJudge2.registerMLDSA": {
+      "hash": "BF5F002AD361650E9BA24761E8B385B064215FFA6B9E8B3FD21B2F6B40019D42",
+      "block": 11103851,
+      "gasUsed": "278356",
+      "feeUqor": "31118",
+      "explorer": "https://explore.qore.network/tx/BF5F002AD361650E9BA24761E8B385B064215FFA6B9E8B3FD21B2F6B40019D42"
+    },
+    "walletBallot.testJudge2.provenInput": {
+      "hash": "0x88631b3b1e513149aa1b746bf0bcb27ac3c9e1d50f8a7a406514ed94d30700d2",
+      "block": 11103865,
+      "gasUsed": "1374528",
+      "feeQor": "0.1546344",
+      "from": "0x3ce6f34e0380ff2e9b867bbfcd5b7e7aca4ad3a5",
+      "how": "scripts/qorex-e2e.mjs against https://kalpi-qorechain.vercel.app after the Diana relayer switched to proven inputs (fhish-tfhe-zkv2-1): TFHE input proof built in the browser, QoreX-format ML-DSA-87 signature, the Vercel relayer reopened its expired EVM window and submitted voteSigned; the 375 px rerun was refused as already voted"
     }
   },
   "accounts": {
@@ -163,6 +192,11 @@
       "native": "qor19c6xzd5xfw69gzwjzlpl6cr7a6gsu7nexdy0es",
       "hex": "0x2E346136864bb45409d217c3fD607eeE910E7a79",
       "derivation": "m/44'/118'/0'/0/1 + canonical ML-DSA-87 (as QoreX)"
+    },
+    "testJudge2": {
+      "native": "qor1duw4rj42vc5j6z38ypjmyqsrys5rw4d8cdpcuq",
+      "hex": "0x6f1d51CaAa66292D0A272065B2020324283755A7",
+      "derivation": "m/44'/118'/0'/0/2 + canonical ML-DSA-87 (as QoreX)"
     }
   },
   "tally": "0x6b1ccb60ddda5d69199f08302e8ae45668432a88",

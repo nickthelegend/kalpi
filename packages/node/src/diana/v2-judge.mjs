@@ -40,7 +40,8 @@ run(async () => {
   const tag = index ? "testJudge" + index : "testJudge";
   record.accounts[tag] = { native: j.sender.bech32, hex: j.sender.hex, derivation: `m/44'/118'/0'/0/${index} + canonical ML-DSA-87 (as QoreX)` };
   save();
-  const org = participant("organiser");
+  // The funding account (default the organiser); pass another provisioned role when the organiser is busy elsewhere.
+  const org = participant(process.argv[3] ?? "organiser");
   await step("fund." + tag, org, [{
     typeUrl: "/cosmos.bank.v1beta1.MsgSend",
     value: message(field(1, org.sender.bech32), field(2, j.sender.bech32), field(3, message(field(1, "uqor"), field(2, "60000")))),
