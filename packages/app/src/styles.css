@@ -690,3 +690,7 @@ footer i {
   nav:has(.desk-tools) { flex-wrap: wrap; gap: 4px 12px; padding-block: 8px; }
   .desk-tools { flex-wrap: wrap; }
 }
+
+.receipt-checks { margin-top: 12px; }
+.receipt-checks a { display: flex; align-items: center; justify-content: space-between; color: var(--teal); text-underline-offset: 3px; border-top: 1px solid var(--line); min-height: 44px; gap: 12px; }
+.receipt-checks span { font: 13px var(--mono); }

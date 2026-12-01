@@ -1,7 +1,14 @@
 // Verify checked-in receipts and poll state from public endpoints. No signing configuration is needed.
 import assert from "node:assert/strict";
 import fs from "node:fs";
-import { createPublicClient, http, keccak256, parseAbi, toHex } from "viem";
+import {
+  createPublicClient,
+  http,
+  keccak256,
+  parseAbi,
+  parseEventLogs,
+  toHex,
+} from "viem";
 const json = (url) =>
   JSON.parse(fs.readFileSync(new URL(url, import.meta.url)));
 const proof = json("../../../../docs/proof/diana-e2e.json");
@@ -27,6 +34,8 @@ const abi = parseAbi([
   "error NotAllowed(bytes32,address)",
   "function requestDecryption(bytes32,bytes4) returns (uint256)",
   "error NotPubliclyDecryptable(bytes32)",
+  "function receipts(uint256) view returns (bytes32,uint64,bytes32,uint64,uint64,uint256,uint64,bytes32)",
+  "event UserDecryptionRequested(uint256 indexed id,bytes32 indexed handle,address indexed user,bytes32 kemKeyHash)",
   "event BallotCast(uint256 indexed id,address indexed voter,bytes32 nullifier,bytes32 ballot)",
   "event Counted(uint256 indexed id,uint8 option,uint64 votes,uint256 requestId)",
 ]);
@@ -130,6 +139,31 @@ const logs = await rpc.getContractEvents({
 console.log("On-chain ballots", logs.length);
 if (proof.status === "pass") {
   assert.equal(logs.length, 5);
+  assert.equal(new Set(logs.map((l) => l.args.nullifier)).size, 5);
+  for (const [role, vote] of Object.entries(proof.ballots)) {
+    const log = logs.find((l) => l.transactionHash === vote.transaction.hash);
+    assert.equal(log.args.voter.toLowerCase(), vote.address.toLowerCase());
+    const opened = proof.receipts[role];
+    assert.equal(
+      await read(d.tally, "ballotOf", [id, vote.address]),
+      opened.handle,
+    );
+    const rc = await rpc.getTransactionReceipt({
+      hash: opened.transaction.hash,
+    });
+    const [req] = parseEventLogs({
+      abi,
+      logs: rc.logs.filter(
+        (l) => l.address.toLowerCase() === d.fhish.oracle.toLowerCase(),
+      ),
+      eventName: "UserDecryptionRequested",
+      strict: true,
+    });
+    assert.equal(req.args.user.toLowerCase(), vote.address.toLowerCase());
+    assert.equal(req.args.handle, opened.handle);
+    assert.equal(req.args.id, BigInt(opened.request));
+    assert.equal(req.args.kemKeyHash, proof.accounts[role].mlKem1024KeyHash);
+  }
   assert.deepEqual(
     (await read(d.tally, "results", [id])).map(Number),
     proof.results,
@@ -147,6 +181,13 @@ if (proof.status === "pass") {
     const c = proof.counts.find((c) => c.option === l.args.option);
     assert.equal(c.votes, Number(l.args.votes));
     assert.equal(c.transaction.hash, l.transactionHash);
+    const r = await read(d.fhish.oracle, "receipts", [l.args.requestId]);
+    assert.equal(r[1], l.args.votes);
+    assert.equal(r[6], l.blockNumber);
+    assert.equal(r[7], c.receiptHash);
+    const indices = [0, 1, 2].filter((i) => (r[5] >> BigInt(i)) & 1n);
+    assert(indices.length >= 2);
+    assert.deepEqual(indices, c.signers);
   }
 }
 console.log(

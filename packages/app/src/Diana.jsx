@@ -155,6 +155,24 @@ export default function Diana() {
                   ))}
               </div>
             </section>
+            {e.finalised && proof.receipts && (
+              <section className="personal">
+                <h3>Private receipt checks</h3>
+                <p>The voter clients compared their opened choices locally.</p>
+                <div className="receipt-checks">
+                  {Object.entries(proof.receipts)
+                    .filter(([, r]) => r.matched)
+                    .map(([role, r]) => (
+                      <a key={role} href={r.transaction.explorer}>
+                        <strong>Voter {role.replace("voter", "")}</strong>
+                        <span>
+                          Matched · nodes {r.verifiedNodes.join(" + ")} ↗
+                        </span>
+                      </a>
+                    ))}
+                </div>
+              </section>
+            )}
           </section>
           <aside className="register">
             <div className="register-title">
