@@ -1,21 +1,23 @@
 // SPDX-License-Identifier: MIT
 pragma solidity ^0.8.28;
 
+import {Vm} from "forge-std/Vm.sol";
+import {FhishExecutor} from "fhish/FhishExecutor.sol";
 import {FhishBase} from "fhish-test/utils/FhishBase.sol";
 import {Pqc, PqcKeyStatusHarness} from "fhish-test/utils/PqcHarness.sol";
 import {FhishDecryptionOracle} from "fhish/FhishDecryptionOracle.sol";
 import {FhishCommittee} from "fhish/FhishCommittee.sol";
 import {externalEuint64} from "fhish/FHE.sol";
-import {SecretTally} from "../src/SecretTally.sol";
+import {KalpiPoll} from "../src/KalpiPoll.sol";
 
-contract SecretTallyTest is FhishBase {
-    SecretTally tally;
+contract KalpiPollTest is FhishBase {
+    KalpiPoll tally;
     address organiser = makeAddr("organiser");
     PqcKeyStatusHarness keyStatus = PqcKeyStatusHarness(0x0000000000000000000000000000000000000a02);
 
     function setUp() public override {
         super.setUp();
-        tally = new SecretTally(executor, oracle);
+        tally = new KalpiPoll(executor, oracle);
     }
 
     function _voter(uint256 i) internal returns (address v, uint256 seed) {
@@ -46,7 +48,7 @@ contract SecretTallyTest is FhishBase {
         cmd[2] = "qorex";
         cmd[3] = vm.toString(bytes32(seed));
         cmd[4] = tally.nativeChainId();
-        cmd[5] = string(abi.encodePacked("Secret Tally ballot ", vm.toString(tally.ballotDigest(id, h, voter))));
+        cmd[5] = string(abi.encodePacked("Kalpi ballot ", vm.toString(tally.ballotDigest(id, h, voter))));
         return abi.decode(vm.ffi(cmd), (bytes));
     }
 
@@ -59,7 +61,7 @@ contract SecretTallyTest is FhishBase {
         bytes memory sig = _walletSign(seed, id, h, v);
         assertEq(
             tally.walletBallotMessage(id, h, v),
-            abi.encodePacked("qorechain-msg-v1|qorechain-local|Secret Tally ballot ", vm.toString(tally.ballotDigest(id, h, v)))
+            abi.encodePacked("qorechain-msg-v1|qorechain-local|Kalpi ballot ", vm.toString(tally.ballotDigest(id, h, v)))
         );
         bytes memory pk = Pqc.pk(seed);
         vm.prank(relayer);
@@ -74,7 +76,7 @@ contract SecretTallyTest is FhishBase {
         (bytes32 h2, bytes memory proof2) = _input(address(tally), relayer, keccak256("again"), 5);
         bytes memory sig2 = _walletSign(seed, id, h2, v);
         vm.prank(relayer);
-        vm.expectRevert(abi.encodeWithSelector(SecretTally.AlreadyVoted.selector, id, keccak256(pk)));
+        vm.expectRevert(abi.encodeWithSelector(KalpiPoll.AlreadyVoted.selector, id, keccak256(pk)));
         tally.voteSigned(id, v, externalEuint64.wrap(h2), proof2, pk, sig2);
     }
 
@@ -90,18 +92,18 @@ contract SecretTallyTest is FhishBase {
         // another encrypted choice under the same signature
         (bytes32 hOther, bytes memory proofOther) = _input(address(tally), relayer, keccak256("swapped choice"), 5);
         vm.prank(relayer);
-        vm.expectRevert(SecretTally.BadBallotSignature.selector);
+        vm.expectRevert(KalpiPoll.BadBallotSignature.selector);
         tally.voteSigned(id, v, externalEuint64.wrap(hOther), proofOther, pk, sig);
 
         // credited to someone else: their registered key is not this one
         vm.prank(relayer);
-        vm.expectRevert(abi.encodeWithSelector(SecretTally.NotYourChainKey.selector, w));
+        vm.expectRevert(abi.encodeWithSelector(KalpiPoll.NotYourChainKey.selector, w));
         tally.voteSigned(id, w, externalEuint64.wrap(h), proof, pk, sig);
 
         // the raw-digest signature used by vote() is not a wallet message signature
         bytes memory rawSig = Pqc.sign(seed, tally.ballotDigest(id, h, v));
         vm.prank(relayer);
-        vm.expectRevert(SecretTally.BadBallotSignature.selector);
+        vm.expectRevert(KalpiPoll.BadBallotSignature.selector);
         tally.voteSigned(id, v, externalEuint64.wrap(h), proof, pk, rawSig);
 
         // a second relayer replaying the signed ballot: the input is attested to the first relayer only
@@ -113,7 +115,7 @@ contract SecretTallyTest is FhishBase {
         // a ballot for another poll
         uint256 other = _election();
         vm.prank(relayer);
-        vm.expectRevert(SecretTally.BadBallotSignature.selector);
+        vm.expectRevert(KalpiPoll.BadBallotSignature.selector);
         tally.voteSigned(other, v, externalEuint64.wrap(h), proof, pk, sig);
 
         // the honest submission still works
@@ -128,7 +130,7 @@ contract SecretTallyTest is FhishBase {
         bytes memory latePk = Pqc.pk(lateSeed);
         vm.roll(block.number + 20);
         vm.prank(relayer);
-        vm.expectRevert(abi.encodeWithSelector(SecretTally.VotingClosed.selector, id));
+        vm.expectRevert(abi.encodeWithSelector(KalpiPoll.VotingClosed.selector, id));
         tally.voteSigned(id, late, externalEuint64.wrap(h3), proof3, latePk, lateSig);
     }
 
@@ -171,7 +173,7 @@ contract SecretTallyTest is FhishBase {
         assertEq(r[1], 2);
         assertEq(r[2], 1);
         assertEq(tally.labels(id)[1], "Scoped windows");
-        SecretTally.Election memory e = tally.election(id);
+        KalpiPoll.Election memory e = tally.election(id);
         assertTrue(e.finalised);
         assertEq(e.ballots, 5);
     }
@@ -184,7 +186,7 @@ contract SecretTallyTest is FhishBase {
         bytes memory sig = Pqc.sign(seed, tally.ballotDigest(id, h, v));
         bytes memory pk = Pqc.pk(seed);
         vm.prank(v);
-        vm.expectRevert(abi.encodeWithSelector(SecretTally.AlreadyVoted.selector, id, keccak256(pk)));
+        vm.expectRevert(abi.encodeWithSelector(KalpiPoll.AlreadyVoted.selector, id, keccak256(pk)));
         tally.vote(id, externalEuint64.wrap(h), proof, pk, sig);
 
         // someone else presenting v's key: not their registered key
@@ -193,14 +195,14 @@ contract SecretTallyTest is FhishBase {
         bytes memory vPk = Pqc.pk(seed);
         bytes memory stolen = Pqc.sign(seed, tally.ballotDigest(id, h2, w));
         vm.prank(w);
-        vm.expectRevert(abi.encodeWithSelector(SecretTally.NotYourChainKey.selector, w));
+        vm.expectRevert(abi.encodeWithSelector(KalpiPoll.NotYourChainKey.selector, w));
         tally.vote(id, externalEuint64.wrap(h2), proof2, vPk, stolen);
 
         // the right key but a signature over another ballot
         bytes memory wPk = Pqc.pk(wSeed);
         bytes memory wrongSig = Pqc.sign(wSeed, keccak256("other ballot"));
         vm.prank(w);
-        vm.expectRevert(SecretTally.BadBallotSignature.selector);
+        vm.expectRevert(KalpiPoll.BadBallotSignature.selector);
         tally.vote(id, externalEuint64.wrap(h2), proof2, wPk, wrongSig);
 
         // no registered post-quantum key at all
@@ -209,7 +211,7 @@ contract SecretTallyTest is FhishBase {
         bytes memory nPk = Pqc.pk(7);
         bytes memory nSig = Pqc.sign(7, tally.ballotDigest(id, h3, nobody));
         vm.prank(nobody);
-        vm.expectRevert(abi.encodeWithSelector(SecretTally.NotYourChainKey.selector, nobody));
+        vm.expectRevert(abi.encodeWithSelector(KalpiPoll.NotYourChainKey.selector, nobody));
         tally.vote(id, externalEuint64.wrap(h3), proof3, nPk, nSig);
     }
 
@@ -226,7 +228,7 @@ contract SecretTallyTest is FhishBase {
 
     function test_theVotingWindowIsEnforced() public {
         uint256 id = _election();
-        vm.expectRevert(abi.encodeWithSelector(SecretTally.VotingOpen.selector, id));
+        vm.expectRevert(abi.encodeWithSelector(KalpiPoll.VotingOpen.selector, id));
         tally.close(id);
         vm.roll(block.number + 20);
         (address v, uint256 seed) = _voter(5);
@@ -234,19 +236,19 @@ contract SecretTallyTest is FhishBase {
         bytes memory sig = Pqc.sign(seed, tally.ballotDigest(id, h, v));
         bytes memory pk = Pqc.pk(seed);
         vm.prank(v);
-        vm.expectRevert(abi.encodeWithSelector(SecretTally.VotingClosed.selector, id));
+        vm.expectRevert(abi.encodeWithSelector(KalpiPoll.VotingClosed.selector, id));
         tally.vote(id, externalEuint64.wrap(h), proof, pk, sig);
         tally.close(id);
-        vm.expectRevert(abi.encodeWithSelector(SecretTally.AlreadyClosed.selector, id));
+        vm.expectRevert(abi.encodeWithSelector(KalpiPoll.AlreadyClosed.selector, id));
         tally.close(id);
     }
 
     function test_onlyTheOracleWritesCountsAndOptionsAreBounded() public {
         vm.expectRevert();
         tally.onCount(0, 1);
-        vm.expectRevert(SecretTally.BadOptions.selector);
+        vm.expectRevert(KalpiPoll.BadOptions.selector);
         tally.createElection("x", new string[](1), 10);
-        vm.expectRevert(SecretTally.BadOptions.selector);
+        vm.expectRevert(KalpiPoll.BadOptions.selector);
         tally.createElection("x", new string[](9), 10);
     }
 
@@ -259,4 +261,93 @@ contract SecretTallyTest is FhishBase {
         _collect();
         assertEq(ops.length - before, 1 + 3 * 3); // the input, then eq, select and add for each of 3 options
     }
+
+    event PeekRefused(uint256 indexed id, address indexed caller, uint8 option, bytes32 handle);
+
+    function test_refusedPublicPeekRecordsOnlyAnActualRunningHandle() public {
+        uint256 id = _election();
+        bytes32 handle = tally.tallies(id)[1];
+        uint256 before = oracle.requestCount();
+        vm.expectEmit(true, true, false, true, address(tally));
+        emit PeekRefused(id, organiser, 1, handle);
+        vm.prank(organiser);
+        tally.requestRunningCount(id, 1);
+        assertEq(oracle.requestCount(), before);
+        vm.expectRevert(KalpiPoll.BadOption.selector);
+        tally.requestRunningCount(id, 3);
+        vm.roll(tally.election(id).closesAt);
+        vm.expectRevert(abi.encodeWithSelector(KalpiPoll.VotingClosed.selector, id));
+        tally.requestRunningCount(id, 0);
+    }
+
+    mapping(bytes32 => uint64) private values;
+
+    // Evaluate the executor's actual emitted circuit using known test inputs. Foundry handles are symbolic.
+    // The devchain suite evaluates the same gates with TFHE and the Fhish relayer.
+    function _evaluateCircuit() private {
+        Vm.Log[] memory logs = vm.getRecordedLogs();
+        for (uint256 i; i < logs.length; i++) {
+            Vm.Log memory entry = logs[i];
+            if (entry.emitter != address(executor) || entry.topics[0] != FhishExecutor.FheOp.selector) continue;
+            (FhishExecutor.Op op, bytes32 a, bytes32 b, bytes32 c,) =
+                abi.decode(entry.data, (FhishExecutor.Op, bytes32, bytes32, bytes32, bytes32));
+            bytes32 out = entry.topics[2];
+            uint64 x = values[a];
+            uint64 y = values[b];
+            if (op == FhishExecutor.Op.Input) values[out] = x;
+            else if (op == FhishExecutor.Op.Trivial) values[out] = uint64(uint256(a));
+            else if (op == FhishExecutor.Op.Eq) values[out] = x == y ? 1 : 0;
+            else if (op == FhishExecutor.Op.Add) values[out] = x + y;
+            else if (op == FhishExecutor.Op.Le) values[out] = x <= y ? 1 : 0;
+            else if (op == FhishExecutor.Op.Max) values[out] = x >= y ? x : y;
+            else if (op == FhishExecutor.Op.Select) values[out] = x == 1 ? y : values[c];
+            else revert("unexpected poll operation");
+            ops.push(OpRec(uint64(uint256(entry.topics[1])), out, keccak256(abi.encode("ct", out))));
+        }
+    }
+
+    function _checkWinner(bytes memory choices, uint8 expected) private {
+        string[] memory options = new string[](3);
+        (options[0], options[1], options[2]) = ("North", "East", "West");
+        uint256 id = tally.createWinnerOnlyElection("Where?", options, 20);
+        vm.expectRevert(KalpiPoll.WinnerUnavailable.selector);
+        tally.winner(id);
+        for (uint256 i; i < choices.length; i++) {
+            (address voter, uint256 seed) = _voter(i);
+            bytes32 digest = keccak256(abi.encode(i, choices[i]));
+            values[digest] = uint8(choices[i]);
+            _vote(id, voter, seed, digest);
+        }
+        vm.roll(tally.election(id).closesAt);
+        uint256 req = oracle.requestCount();
+        tally.close(id);
+        assertEq(oracle.requestCount(), req + 1);
+        assertEq(tally.election(id).pending, 1);
+        (bytes32 handle, address who, bytes4 callback,,) = oracle.requests(req);
+        assertEq(who, address(tally));
+        assertEq(callback, tally.onWinner.selector);
+        _evaluateCircuit();
+        assertEq(values[handle], expected);
+        for (uint256 i; i < ops.length; i++) assertEq(executor.publicDecryptable(ops[i].result), ops[i].result == handle);
+        (uint256 batch, uint256 from, uint256 to) = _postBatch();
+        vm.roll(block.number + WINDOW);
+        uint256 k = _indexOf(handle);
+        (uint8[] memory idx, bytes[] memory pks, bytes[] memory sigs) =
+            _quorum(oracle.decryptionDigest(req, handle, ops[k].digest, values[handle]), 0, 2);
+        oracle.fulfill(req, values[handle], ops[k].digest, uint64(batch), _proof(k, from, to), idx, pks, sigs);
+        assertTrue(tally.election(id).finalised);
+        assertEq(tally.winner(id), expected);
+        assertEq(tally.results(id).length, 0);
+        for (uint256 i; i < options.length; i++) {
+            bytes32 count = tally.tallies(id)[i];
+            assertFalse(executor.publicDecryptable(count));
+            vm.expectRevert(abi.encodeWithSelector(FhishDecryptionOracle.NotPubliclyDecryptable.selector, count));
+            oracle.requestDecryption(count, bytes4(0));
+        }
+    }
+
+    function test_winnerOnlyTieKeepsLowestTiedIndex() public { _checkWinner(hex"02010201", 1); }
+    function test_winnerOnlySingleVoter() public { _checkWinner(hex"02", 2); }
+    function test_winnerOnlyUnanimous() public { _checkWinner(hex"010101", 1); }
+    function test_winnerOnlyEmptyPoll() public { _checkWinner(hex"", 0); }
 }
