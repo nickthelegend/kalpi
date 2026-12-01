@@ -2,7 +2,11 @@
 
 **Run a poll with encrypted ballots so voters can choose before anyone sees the running totals.**
 
+**Live site: <https://secret-tally-qorechain.vercel.app>**: the Diana poll, read from chain as you load it. Seal and sign a test ballot in your browser, watch the organiser's peeks get refused live, and decode every threshold count and voter receipt from the oracle's events.
+
 [Watch the 1:06 submission film](docs/film/secret-tally.mp4) · [See the five-voter Diana election](#live-election-on-diana)
+
+[![The live Secret Tally site: the lead line and the glass ballot box over live Diana KPI tiles](docs/shots/site-hero-1440.png)](https://secret-tally-qorechain.vercel.app)
 
 | Encrypted Apps requirement | What a voter can verify | Evidence |
 |---|---|---|
@@ -38,7 +42,29 @@ The private receipt links prove who requested access to each encrypted ballot. T
 
 The Fhish deployer contributed **7.24217 test QOR** including the bank fee. Its balance was **42.573309925 QOR** immediately after funding and **39.43214205 QOR** at verification block 11,079,255. The organiser and voters paid subsequent fees from those allocations. The organiser also sent 0.10 QOR to committee node 0 for the final relay. [Relay gas transfer](https://explore.qore.network/tx/6D9C65E490E6E307A9E688E12D87BA158373FE1A2CABA7DF04C86FF1DBE61D89) Poll 1 had expired empty during a gateway outage. Poll 2 ran against the restored public service. [Funding](https://explore.qore.network/tx/0B25E8C7BDD02DA3C02275A1A7129D82D08C269B4027F22D1EB1825B8E5C5343) · [One-creation window](https://explore.qore.network/tx/6750DDB7119AD5B61C47BAC31ECA79048A1F7FB7BEE92B883E19AFDF79551897) · [Poll 1 opening](https://explore.qore.network/tx/0BA0B60493389A5A40BDBF0187F055AB0D7E9D26D439AE2EDB300FD6137ACD43)
 
-To verify independently, run `node packages/node/src/diana/verify.mjs` with workspace dependencies installed. The app’s `/diana` route reads the election from Diana RPC. [Submission film](docs/film/secret-tally.mp4) · [Film review](docs/film/REVIEW.md)
+To verify independently, run `node packages/node/src/diana/verify.mjs` with workspace dependencies installed. The [live site](https://secret-tally-qorechain.vercel.app) reads the same election from Diana RPC.
+
+### The live site
+
+| What you see | Where it comes from |
+|---|---|
+| Poll, options, ballot count, results, encrypted count handles | `election`, `labels`, `results` and `tallies` on the SecretTally contract, read at Diana's latest block |
+| Signer chips and receipt hashes on each count | `receipts(request)` on the Fhish decryption oracle |
+| Organiser peek attempts | `eth_call` of `requestUserDecryption` / `requestDecryption` as the organiser: at block 11,078,686 (all five ballots in, poll open) → `NotAllowed` and `NotPubliclyDecryptable`; at the latest block → `NotAllowed` |
+| The voting desk | Encrypts your choice with tfhe 1.8.2 WASM under Diana's network key, gets the Diana coprocessor's ML-DSA-87 attestation (checked against the key hash pinned in the executor), signs the contract's `ballotDigest` with a fresh ML-DSA-87 key, then asks Diana via `eth_call` whether it would count. Poll 2 is closed, so Diana answers `VotingClosed`. Nothing is sent or paid. |
+| `/?receipt=<tx>` | The transaction's `DecryptionSettled` or `UserDecryptionRequested` event, decoded from Diana |
+
+The hosted relayer only allows the Fhish site's origin, so this site reaches it same-origin under `/relayer` (a Vercel rewrite, [vercel.json](packages/app/vercel.json)). `/local` keeps the full create-vote-close-unseal flow against a local devchain.
+
+| | 1440 px | 375 px |
+|---|---|---|
+| Voting desk, run to Diana's answer | [desk](docs/shots/site-desk-1440.png) | [desk](docs/shots/site-desk-375.png) |
+| Register and live peeks | [register](docs/shots/site-register-1440.png) | [register](docs/shots/site-register-375.png) |
+| 2-of-3 reveal | [reveal](docs/shots/site-reveal-1440.png) | [reveal](docs/shots/site-reveal-375.png) |
+| Voter receipts | [receipts](docs/shots/site-receipts-1440.png) | [receipts](docs/shots/site-receipts-375.png) |
+| Verify panel | [verify](docs/shots/site-verify-1440.png) | [verify](docs/shots/site-verify-375.png) |
+| Decoded oracle receipt | [receipt](docs/shots/site-oracle-receipt-1440.png) | [receipt](docs/shots/site-oracle-receipt-375.png) |
+| Whole page | [home](docs/shots/site-home-1440.png) | [home](docs/shots/site-home-375.png) | [Submission film](docs/film/secret-tally.mp4) · [Film review](docs/film/REVIEW.md)
 
 ## Verify the local election in 5 minutes
 
@@ -115,6 +141,7 @@ The launcher reuses a running Fhish Docker relayer on the standard localhost por
 
 - **Fhish on QoreChain** (MIT, Nick's fest build): the FHE coprocessor this app runs on, pinned at `vendor/fhish`.
   Fhish credits the Fhish core (github.com/nickthelegend/kakushi/tree/main/fhe) and Zama's tfhe-rs.
+- **3D art** generated with ChatGPT ([art kit](docs/ART-3D.md)).
 - **QoreChain kits:** `@qorechain/pqc`, `@qorechain/qoreseal`. **Zama tfhe / node-tfhe** WASM, **viem**,
   **Foundry**, **React**, **Vite**.
 
