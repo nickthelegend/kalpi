@@ -183,7 +183,7 @@ try {
     for (const handle of tallies) {
       assert.equal(await pub.readContract({ address: dep.executor, abi: abi("FhishExecutor"), functionName: "publicDecryptable", args: [handle] }), false);
     }
-    step("committee settled only the winning index", { winner, ballots: election.ballots, handle: request.handle, signers, receiptHash: receipt[7] });
+    step("committee settled only the winning index", { winner, ballots: Number(election.ballots), handle: request.handle, signers, receiptHash: receipt[7] });
   } else {
     const counted = await pub.getContractEvents({address:tally, abi:T.abi, eventName:"Counted", args:{id}, fromBlock:rc.blockNumber, toBlock:"latest", strict:true});
     const requests = new Map(counted.map(l => [l.args.requestId, l.args.option]));

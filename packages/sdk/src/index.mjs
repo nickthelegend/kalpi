@@ -8,6 +8,7 @@ export const pollAbi = parseAbi([
   "function election(uint256 id) view returns ((address organiser,string title,uint8 options,uint64 closesAt,uint64 ballots,bool closed,uint8 pending,bool finalised))",
   "function labels(uint256 id) view returns (string[])",
   "function winner(uint256 id) view returns (uint8)",
+  "event ElectionCreated(uint256 indexed id,address indexed organiser,string title,uint8 options,uint64 closesAt)",
   "event PeekRefused(uint256 indexed id,address indexed caller,uint8 option,bytes32 handle)",
   "event WinnerRevealed(uint256 indexed id,uint8 winner,uint256 indexed requestId)",
 ]);

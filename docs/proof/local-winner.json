@@ -1,0 +1,116 @@
+{
+ "mode": "winner-only",
+ "what": "Kalpi end-to-end run on the Fhish relayer and local devchain",
+ "startedAt": "2026-12-01T19:11:50.394Z",
+ "steps": [
+  {
+   "step": "KalpiPoll deployed on the Fhish relayer",
+   "sec": 0.1,
+   "tally": "0x9a9f2ccfde556a7e9ff0848998aa4a0cfd8863ae",
+   "executor": "0x5fbdb2315678afecb367f032d93f642f64180aa3",
+   "oracle": "0xdc64a140aa3e981100a9beca4e685f962f0cf6c9",
+   "gas": "2285886"
+  },
+  {
+   "step": "Fhish relayer up: coprocessor and 3 decryption nodes (2 of 3)",
+   "sec": 0.1
+  },
+  {
+   "step": "5 voters: each with an ML-DSA-87 key registered on chain and a QoreSeal key bound to it",
+   "sec": 0.5
+  },
+  {
+   "step": "election created: 3 options, closes in 60 blocks",
+   "sec": 0.5,
+   "id": "1",
+   "closesAt": 169,
+   "gas": "897526"
+  },
+  {
+   "step": "5 ballots cast: encrypted with tfhe WASM, signed with each voter's ML-DSA-87 key",
+   "sec": 1.2,
+   "ballots": [
+    {
+     "voter": "0xC53D8746D082C5eF8beca4551117a3F0f44c9341",
+     "gas": "1339766",
+     "encryptMs": 5,
+     "ciphertextBytes": 16883
+    },
+    {
+     "voter": "0xfF15F1d3b8119237EA868407372c40F7D63230c3",
+     "gas": "1351886",
+     "encryptMs": 1,
+     "ciphertextBytes": 16883
+    },
+    {
+     "voter": "0x1751a46C62841Db02A8D6935e4aa4bfF227ea200",
+     "gas": "1351958",
+     "encryptMs": 2,
+     "ciphertextBytes": 16883
+    },
+    {
+     "voter": "0xb0A2eA636CD1CA01dd9f70c484B245A30A8CdE4C",
+     "gas": "1352126",
+     "encryptMs": 1,
+     "ciphertextBytes": 16883
+    },
+    {
+     "voter": "0xE67f8B1bDe6338E5B3FF8547B1018aF8220f5892",
+     "gas": "1351622",
+     "encryptMs": 2,
+     "ciphertextBytes": 16883
+    }
+   ]
+  },
+  {
+   "step": "while voting is open the counts stay sealed, and a key votes once",
+   "sec": 1.4,
+   "refusals": {
+    "organiser asks to decrypt a running count": "NotAllowed",
+    "anyone asks for a public decryption of a running count": "NotPubliclyDecryptable",
+    "the same ML-DSA-87 key votes again": "AlreadyVoted"
+   }
+  },
+  {
+   "step": "one mined public count refusal",
+   "sec": 1.4,
+   "count": 1,
+   "tx": "0x198a33a527d55a135749a7a8c83f961d777163e937138ad3791cbef53dedec5c"
+  },
+  {
+   "step": "poll closed",
+   "sec": 1.5,
+   "requests": 1,
+   "tx": "0xbdb00bbef01f53bd8b5476709920d16ec4cafba590a77c271df7fa00d3f438a5"
+  },
+  {
+   "step": "committee settled only the winning index",
+   "sec": 10.8,
+   "winner": {
+    "index": 1,
+    "label": "Scoped EVM windows by default"
+   },
+   "ballots": 5,
+   "handle": "0xf7e9496aba3a8d085afeb822223a29534d841d55f77f4c1767b720b7973f0501",
+   "signers": [
+    0,
+    1
+   ],
+   "receiptHash": "0x52577a5478fd96d335172a9d9990ec1024440898a1fe243a67e7f57641d4f270"
+  },
+  {
+   "step": "done",
+   "sec": 10.8
+  }
+ ],
+ "devchainDelta": {
+  "blocks": 82,
+  "txs": 22,
+  "logs": 108,
+  "pqcVerifyCalls": 19,
+  "pqcVerifyTrue": 19,
+  "pqcKeys": 5
+ },
+ "result": "pass",
+ "seconds": 10.8
+}

@@ -1,61 +1,62 @@
 {
- "what": "Secret Tally end-to-end run on the Fhish Docker relayer and local devchain",
- "startedAt": "2026-11-30T20:54:56.902Z",
+ "mode": "full-count",
+ "what": "Kalpi end-to-end run on the Fhish relayer and local devchain",
+ "startedAt": "2026-12-01T19:11:38.925Z",
  "steps": [
   {
-   "step": "SecretTally deployed on the Fhish Docker relayer",
-   "sec": 0.1,
+   "step": "KalpiPoll deployed on the Fhish relayer",
+   "sec": 0.2,
    "tally": "0x2279b7a0a67db372996a5fab50d91eaa73d2ebe6",
    "executor": "0x5fbdb2315678afecb367f032d93f642f64180aa3",
    "oracle": "0xdc64a140aa3e981100a9beca4e685f962f0cf6c9",
-   "gas": "1679254"
+   "gas": "2285886"
   },
   {
    "step": "Fhish relayer up: coprocessor and 3 decryption nodes (2 of 3)",
-   "sec": 0.1
+   "sec": 0.2
   },
   {
    "step": "5 voters: each with an ML-DSA-87 key registered on chain and a QoreSeal key bound to it",
-   "sec": 0.6
+   "sec": 0.5
   },
   {
    "step": "election created: 3 options, closes in 60 blocks",
-   "sec": 0.6,
+   "sec": 0.5,
    "id": "1",
    "closesAt": 81,
-   "gas": "890723"
+   "gas": "891261"
   },
   {
    "step": "5 ballots cast: encrypted with tfhe WASM, signed with each voter's ML-DSA-87 key",
-   "sec": 1.1,
+   "sec": 0.9,
    "ballots": [
     {
-     "voter": "0x0fd2e980D9fCc9311946A4b1F8683665Af6530B8",
-     "gas": "1337848",
+     "voter": "0x5Ea659bB056D03F33bd6895E08630FafC9dD9e3F",
+     "gas": "1339742",
      "encryptMs": 5,
      "ciphertextBytes": 16883
     },
     {
-     "voter": "0xBfA89d99eD5e4F64f900d026d7EbdFafcD4E089F",
-     "gas": "1349548",
+     "voter": "0xCA4ae4D053496C5ed97c91Af295E04205ef10085",
+     "gas": "1351838",
      "encryptMs": 1,
      "ciphertextBytes": 16883
     },
     {
-     "voter": "0x007801332862FE893aC50D0621052b0A4cfd99d0",
-     "gas": "1349728",
+     "voter": "0xd32293A4ea22934FBb8a2aC9282942cf07284d58",
+     "gas": "1351850",
      "encryptMs": 1,
      "ciphertextBytes": 16883
     },
     {
-     "voter": "0x91B5882228dd62C241EB6AEaE73a994C4a8Dc592",
-     "gas": "1349692",
+     "voter": "0x3702d8D0a0db0BeFb69Ff079Ba00A855BBF3A657",
+     "gas": "1351910",
      "encryptMs": 1,
      "ciphertextBytes": 16883
     },
     {
-     "voter": "0x650a9cB18aE4a24F899fE2B4E9b7859218A148b8",
-     "gas": "1349704",
+     "voter": "0xFaE429DFB3cC8081cfDD3F74fEaeE141266AE4b0",
+     "gas": "1351826",
      "encryptMs": 1,
      "ciphertextBytes": 16883
     }
@@ -63,7 +64,7 @@
   },
   {
    "step": "while voting is open the counts stay sealed, and a key votes once",
-   "sec": 1.1,
+   "sec": 0.9,
    "refusals": {
     "organiser asks to decrypt a running count": "NotAllowed",
     "anyone asks for a public decryption of a running count": "NotPubliclyDecryptable",
@@ -71,13 +72,20 @@
    }
   },
   {
-   "step": "voting closed: the committee is asked to decrypt the 3 counts",
-   "sec": 1.1,
-   "tx": "0x7f9567280a7415953e7336c010ba5f4b0358ca2c99faab3699b8e9bbeda68c54"
+   "step": "one mined public count refusal",
+   "sec": 0.9,
+   "count": 1,
+   "tx": "0x356e1259fe89b24cf3e41d9053ed4f56a2d7b49b62e7be13774e03eeac071c8e"
+  },
+  {
+   "step": "poll closed",
+   "sec": 0.9,
+   "requests": 3,
+   "tx": "0x3ab08e6131ced9f31e1c8ec4ba8b6f7b03f6f65b2bc0b8622299280110fad29a"
   },
   {
    "step": "result settled: each count decrypted by 2 of 3 nodes and verified on chain",
-   "sec": 19.5,
+   "sec": 10.2,
    "results": [
     2,
     2,
@@ -86,49 +94,49 @@
    "ballots": 5,
    "receipts": [
     {
-     "option": 0,
-     "tx": "0x99432ea34c85abad81dbd691f5d7cfa77a5136ab75751656c075be1d43fdbb82",
-     "block": 90,
-     "request": "0",
-     "value": "2",
-     "signers": [
-      0,
-      1
-     ],
-     "receiptHash": "0xfc677170b69235ed8875a89d572355f81760cdf9d4ef49cc7d326bef137835ef"
-    },
-    {
      "option": 1,
-     "tx": "0xcd376ee92234442269a5b2fa2612fa74938d32fe8298e270963fae5a5f9558eb",
-     "block": 91,
+     "tx": "0x21c6ef7ef24694dd222d6182602d6226a36b94168913817fb158d75f900c20b3",
+     "block": 90,
      "request": "1",
      "value": "2",
      "signers": [
       0,
       1
      ],
-     "receiptHash": "0xfc7f5532b4ad9c355ddd9e5509831af4d1cccb3b16220d5047ba006a72af34de"
+     "receiptHash": "0x180c98c0ce54e23e36ee833084b60e3aa7ada7290a950f0fb7c8374ec4be63a8"
     },
     {
      "option": 2,
-     "tx": "0xbeeb5759c3aae36c32a74f4e9004976043ee13eebe90342f162a0561597c1a85",
-     "block": 92,
+     "tx": "0x18db21a77c6f39a3273f3f0fa6367b59fb5a3638c5c99be2cdd64928afb5ce68",
+     "block": 91,
      "request": "2",
      "value": "1",
      "signers": [
-      0,
+      1,
       2
      ],
-     "receiptHash": "0x52c3dd8bd1a4cf4b60ff997abfb51c08a48bb1735bfceb78cd7d53949404f844"
+     "receiptHash": "0xca8ef8a922bce9df3b371c6e954d9c9d79f1391123bf07a0b22a83343a8f5705"
+    },
+    {
+     "option": 0,
+     "tx": "0xdf7b6d4ec2e04db81f696f95e6df7a15ae3dd59ff120d1c6baa5c304f2883563",
+     "block": 92,
+     "request": "0",
+     "value": "2",
+     "signers": [
+      0,
+      1
+     ],
+     "receiptHash": "0x1adce8b89787618659db0d236316cf2c3dcd0f63a155bfbcb52a6e10d349afb3"
     }
    ]
   },
   {
    "step": "every voter unseals their own ballot, sealed to their ML-KEM-1024 key",
-   "sec": 20.1,
+   "sec": 10.8,
    "receipts": [
     {
-     "voter": "0x0fd2e980",
+     "voter": "0x5Ea659bB",
      "voted": 0,
      "unsealed": 0,
      "nodes": [
@@ -137,7 +145,7 @@
      ]
     },
     {
-     "voter": "0xBfA89d99",
+     "voter": "0xCA4ae4D0",
      "voted": 1,
      "unsealed": 1,
      "nodes": [
@@ -146,7 +154,7 @@
      ]
     },
     {
-     "voter": "0x00780133",
+     "voter": "0xd32293A4",
      "voted": 0,
      "unsealed": 0,
      "nodes": [
@@ -155,7 +163,7 @@
      ]
     },
     {
-     "voter": "0x91B58822",
+     "voter": "0x3702d8D0",
      "voted": 2,
      "unsealed": 2,
      "nodes": [
@@ -164,7 +172,7 @@
      ]
     },
     {
-     "voter": "0x650a9cB1",
+     "voter": "0xFaE429DF",
      "voted": 1,
      "unsealed": 1,
      "nodes": [
@@ -176,17 +184,17 @@
   },
   {
    "step": "done",
-   "sec": 20.1
+   "sec": 10.8
   }
  ],
  "devchainDelta": {
   "blocks": 88,
-  "txs": 27,
-  "logs": 115,
+  "txs": 28,
+  "logs": 116,
   "pqcVerifyCalls": 22,
   "pqcVerifyTrue": 22,
   "pqcKeys": 5
  },
  "result": "pass",
- "seconds": 20.1
+ "seconds": 10.8
 }
