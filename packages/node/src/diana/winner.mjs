@@ -5,6 +5,7 @@ import path from "node:path";
 import { randomInt } from "node:crypto";
 import { pathToFileURL } from "node:url";
 import { formatEther, hexToBytes, keccak256, parseEther, parseEventLogs, toHex } from "viem";
+import { parseAddress } from "@qorechain/qoresign";
 import { mldsa87 } from "@qorechain/pqc";
 import * as wasm from "node-tfhe";
 import { createWinnerOnlyPoll, peekAttemptsRefused, readWinner, requestRunningCount } from "@kalpi/sdk";
@@ -24,8 +25,8 @@ function feesPaid() {
     sum + (tx.feeQor ? parseEther(tx.feeQor) : BigInt(tx.feeUqor ?? 0) * unit), 0n);
 }
 function checkFee(next) {
-  // Conservative bound even counting the transfer and the operator's use of that allocation separately.
-  assert(allocation * unit + feesPaid() + next <= cap, "3 QOR budget would be exceeded");
+  const workerFunds = (record.workerFunding ?? []).reduce((sum, w) => sum + BigInt(w.uqor) * unit, 0n);
+  assert(feesPaid() + workerFunds + next <= cap, "3 QOR execution budget would be exceeded");
 }
 const journal = { transactions: record.transactions, save, checkFee };
 const gateway = "https://fhish-api.201-18-198-162.sslip.io";
@@ -75,7 +76,10 @@ run(async () => {
     assert.equal(payer.sender.hex.toLowerCase(), dep.deployer.toLowerCase());
     await native("funding", payer, [{ typeUrl: "/cosmos.bank.v1beta1.MsgSend", value: message(
       field(1, payer.sender.bech32), field(2, org.sender.bech32),
-      field(3, message(field(1, "uqor"), field(2, String(allocation))))) }], "hybrid", (fee) => checkFee(fee * unit), journal);
+      field(3, message(field(1, "uqor"), field(2, String(allocation))))) }], "hybrid", (fee) => {
+      assert((allocation + fee) * unit <= cap, "Sponsor allocation exceeds 3 QOR");
+      checkFee(fee * unit);
+    }, journal);
   }
   record.sponsor = { address: dep.deployer, recipient: org.sender.hex, allocationQor: formatEther(allocation * unit),
     debitQor: formatEther((allocation + BigInt(record.transactions.funding.feeUqor)) * unit) };
@@ -129,6 +133,32 @@ run(async () => {
   assert.equal(request.requester.toLowerCase(), address.toLowerCase());
   record.request = { id: request.id, handle: request.handle };
   save();
+  // The workers must be able to reserve their full gas limit at maxFeePerGas before broadcasting.
+  // Top up only the pinned coprocessor and the designated fulfilment node from the organiser's allocation.
+  if (!record.workerFunding) {
+    const { maxFeePerGas } = await pub.estimateFeesPerGas();
+    const next = await read(dep.settlement, "FhishSettlement", "nextSeq");
+    const seq = await read(dep.executor, "FhishExecutor", "producedBy", [request.handle]);
+    const pending = next <= seq ? seq - next + 1n : 0n;
+    const workers = [[dep.roles.coprocessor, pending ? 3000000n + 12000n * pending : 0n],
+      [dep.roles["node" + (request.id % 3n)], 3000000n]];
+    const funds = [];
+    for (const [address, gas] of workers) {
+      const balance = await pub.getBalance({ address });
+      const deficit = gas * maxFeePerGas - balance;
+      if (deficit > 0n) funds.push({ address, uqor: String((deficit + unit - 1n) / unit + 1000n) });
+    }
+    record.workerFunding = funds;
+    checkFee(0n);
+    save();
+  }
+  if (record.workerFunding.length) {
+    const messages = record.workerFunding.map(({ address, uqor }) => ({
+      typeUrl: "/cosmos.bank.v1beta1.MsgSend", value: message(field(1, org.sender.bech32),
+        field(2, parseAddress(address).bech32), field(3, message(field(1, "uqor"), field(2, uqor)))),
+    }));
+    await native("workerGas", org, messages, "hybrid", fee => checkFee(fee * unit), journal);
+  }
   const deadline = Date.now() + 12 * 60_000;
   let snapshot;
   while (!(snapshot = await readWinner(pub, address, id)).finalised) {

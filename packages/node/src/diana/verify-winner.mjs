@@ -2,6 +2,7 @@
 import assert from "node:assert/strict";
 import fs from "node:fs";
 import { createPublicClient, http, keccak256, parseAbi, parseEther, parseEventLogs } from "viem";
+import { parseAddress } from "@qorechain/qoresign";
 import { peekAttemptsRefused, readWinner } from "@kalpi/sdk";
 
 const proof = JSON.parse(fs.readFileSync(new URL("../../../../docs/proof/diana-winner.json", import.meta.url)));
@@ -55,15 +56,28 @@ for (const [name, tx] of [...Object.entries(proof.transactions), ["settlement", 
       assert.equal(native.tx.body.messages.length, 1);
       const [send] = native.tx.body.messages;
       assert.equal(send["@type"], "/cosmos.bank.v1beta1.MsgSend");
+      assert.equal(parseAddress(send.from_address).hex.toLowerCase(), proof.sponsor.address.toLowerCase());
+      assert.equal(parseAddress(send.to_address).hex.toLowerCase(), proof.sponsor.recipient.toLowerCase());
       assert.equal(send.amount[0].denom, "uqor");
       const allocation = BigInt(send.amount[0].amount) * 10n ** 12n;
       assert.equal(allocation, parseEther(proof.sponsor.allocationQor));
       assert.equal(allocation + BigInt(fee.amount) * 10n ** 12n, parseEther(proof.sponsor.debitQor));
     }
+    if (name === "workerGas") {
+      assert.deepEqual(native.tx.body.messages.map(m => ({
+        address: parseAddress(m.to_address).hex.toLowerCase(), uqor: m.amount[0].amount,
+      })), proof.workerFunding.map(w => ({ ...w, address: w.address.toLowerCase() })));
+      for (const m of native.tx.body.messages) {
+        assert.equal(m["@type"], "/cosmos.bank.v1beta1.MsgSend");
+        assert.equal(m.amount[0].denom, "uqor");
+        assert.equal(parseAddress(m.from_address).hex.toLowerCase(), proof.sponsor.recipient.toLowerCase());
+      }
+    }
   }
 }
 assert.equal(operatorFees, parseEther(proof.operatorFeesIncludingFundingFeeQor));
-assert(operatorFees + parseEther(proof.sponsor.allocationQor) <= parseEther("3"));
+assert(parseEther(proof.sponsor.debitQor) <= parseEther("3"));
+assert(operatorFees + proof.workerFunding.reduce((sum, w) => sum + BigInt(w.uqor) * 10n ** 12n, 0n) <= parseEther("3"));
 const { create, close, peek } = proof.transactions;
 const [created] = await logs(create, address, "ElectionCreated");
 assert(created.args.title === proof.poll.title && created.args.id === id && created.args.closesAt === BigInt(proof.poll.closesAt));
