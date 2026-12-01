@@ -23,7 +23,9 @@ export async function loadWinnerPoll() {
   let winner = null, reveal = null;
   if (e.finalised) {
     const index = await read("winner");
-    const [ev] = await pub.getContractEvents({ address: w.contract, abi: revealAbi, eventName: "WinnerRevealed", args: { id }, fromBlock: BigInt(w.transactions.close?.block ?? w.transactions.create.block), toBlock: head, strict: true });
+    // Diana's RPC serves at most 10,000 blocks per log query; the reveal lands soon after close, so search that window.
+    const from = BigInt(w.transactions.close?.block ?? w.transactions.create.block);
+    const [ev] = await pub.getContractEvents({ address: w.contract, abi: revealAbi, eventName: "WinnerRevealed", args: { id }, fromBlock: from, toBlock: head < from + 9999n ? head : from + 9999n, strict: true });
     let signers = [];
     if (ev) {
       const r = await pub.readContract({ address: deployment.fhish.oracle, abi: oracleAbi, functionName: "receipts", args: [ev.args.requestId], blockNumber: head });
