@@ -2,6 +2,8 @@
 
 **Run a poll with encrypted ballots so voters can choose before anyone sees the running totals.**
 
+[Watch the 1:06 submission film](docs/film/secret-tally.mp4) · [See the five-voter Diana election](#live-election-on-diana)
+
 | Encrypted Apps requirement | What a voter can verify | Evidence |
 |---|---|---|
 | ML-KEM-1024 | Committee nodes seal their partial decryptions to the voter's ML-KEM-1024 + X25519 recipient key. | [Envelope creation](vendor/fhish/packages/node/src/kms-node.mjs) |

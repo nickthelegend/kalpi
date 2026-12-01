@@ -1,6 +1,6 @@
 # How AI was used to build Secret Tally
 
-Secret Tally was built by **Claude Code** (Anthropic, Claude Opus 5.5) working as Nick's coding agent, in the same
+The original local version of Secret Tally was built by **Claude Code** (Anthropic, Claude Opus 5.5) working as Nick's coding agent, in the same
 session that built Fhish on QoreChain, right after it.
 
 ## Workflow
@@ -17,6 +17,10 @@ session that built Fhish on QoreChain, right after it.
    - option labels moved on chain so voters don't trust an off-chain file;
    - an honest gap recorded for diana: wallet signing with the registered ML-DSA-87 key is not built.
 
+## Diana election and film
+
+Codex used Nick’s authorised test-QOR allocation to provision six fresh accounts, deploy Secret Tally, run poll 2 and verify its public receipts. One operator controlled the five test voters. Each account kept its own signing and receipt keys, and the public transcript records only whether each recovered ballot matched. Codex also prepared the HyperFrames edit from actual Playwright recordings of the product and explorer. [Diana transcript](docs/proof/diana-e2e.json) · [Film review](docs/film/REVIEW.md)
+
 ## Generated work
 
 All code in `packages/` and every document. The FHE protocol underneath is Fhish (same fest, credited).
@@ -24,7 +28,7 @@ All code in `packages/` and every document. The FHE protocol underneath is Fhish
 ## Human contribution
 
 - **Nick:** chose the idea and the category, set the rules (no mocks, no secrets printed, no push without his yes),
-  and does registration, faucet funding, the film and the publish decision.
+  and handles team registration and the publication decision.
 - **Manikanta:** team member.
 - Review of the diff and claims happens before the public push.
 
