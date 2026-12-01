@@ -34,11 +34,18 @@ export async function readWinner(client, address, id, blockNumber) {
 // Supply the creation block for a poll lifetime count. A narrower inclusive range is suitable for pagination.
 export async function peekAttemptsRefused(client, { address, id, fromBlock, toBlock }) {
   const end = BigInt(toBlock ?? await client.getBlockNumber());
+  const start = BigInt(fromBlock);
+  let last = end;
+  if (end - start >= 2000n) {
+    // The voting deadline is immutable. Long-lived dashboards can skip every block after it.
+    const poll = await client.readContract({ address, abi: pollAbi, functionName: "election", args: [BigInt(id)] });
+    if (poll.closesAt <= end) last = poll.closesAt - 1n;
+  }
   const events = [];
-  for (let from = BigInt(fromBlock); from <= end; from += 2000n) {
+  for (let from = start; from <= last; from += 2000n) {
     events.push(...await client.getContractEvents({
       address, abi: pollAbi, eventName: "PeekRefused", args: { id: BigInt(id) }, strict: true,
-      fromBlock: from, toBlock: from + 1999n < end ? from + 1999n : end,
+      fromBlock: from, toBlock: from + 1999n < last ? from + 1999n : last,
     }));
   }
   return { count: events.length, events, toBlock: end };
