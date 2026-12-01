@@ -303,7 +303,7 @@ function Overview({ poll, onCast }) {
   const { e, labels } = poll;
   return (
     <>
-      <p className="prose">The festival asked which space to open next. <b>{String(e.ballots)} registered voters</b> each sealed one choice in their own browser and signed it with their QoreChain ML-DSA-87 key. While the poll was open the contract held three encrypted counts and nobody could read them. After block {n(e.closesAt)}, two of three Fhish committee nodes signed each count open.</p>
+      <p className="prose">The festival asked which space to open next. <b>{String(e.ballots)} registered test accounts</b> each sealed one choice with the Fhish client (a domain-bound TFHE input proof) and signed it with their QoreChain ML-DSA-87 key. While the poll was open the contract held three encrypted counts and nobody could read them. After block {n(e.closesAt)}, two of three Fhish committee nodes signed each count open.</p>
       <ol className="opts">{labels.map((l, i) => <li key={l}><span className="key">{letter(i)}</span>{l}</li>)}</ol>
       <div className="callout">
         <Obj name="sealed-envelope" size={64} />
