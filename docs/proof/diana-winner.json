@@ -1,0 +1,171 @@
+{
+  "network": "qorechain-diana",
+  "chainId": 9800,
+  "transactions": {
+    "funding": {
+      "hash": "B8D9C42F7E53CEA8F17F7958B935F868B56150CB5EEA73B25EA40D7D6E378708",
+      "block": 11103494,
+      "gasUsed": "187521",
+      "feeUqor": "21125",
+      "explorer": "https://explore.qore.network/tx/B8D9C42F7E53CEA8F17F7958B935F868B56150CB5EEA73B25EA40D7D6E378708"
+    },
+    "creationWindow": {
+      "hash": "53D9E65FA243F876469AF19452F3993717973182CD069B2192E3FB5BE5778B05",
+      "block": 11103496,
+      "gasUsed": "187267",
+      "feeUqor": "21105",
+      "explorer": "https://explore.qore.network/tx/53D9E65FA243F876469AF19452F3993717973182CD069B2192E3FB5BE5778B05"
+    },
+    "deploy": {
+      "hash": "0xac34965cfbb5a3b1c98e21b7dd733c8862104ce1e3150e3dc7d781d5f5cd51b5",
+      "nativeHash": "A8822A7DDEBCAEC6EE43DD346CB3C6994BCDC23D9DE36735845E19067032E553",
+      "block": 11103499,
+      "gasUsed": "2285898",
+      "feeQor": "0.257163525",
+      "explorer": "https://explore.qore.network/tx/A8822A7DDEBCAEC6EE43DD346CB3C6994BCDC23D9DE36735845E19067032E553",
+      "contractAddress": "0x4b017ff36b2cb40e268819aa2a1b4c5735877f63"
+    },
+    "pollWindow": {
+      "hash": "AB781AE1C50776A7D9F59DF6AB2D67640999FD673EE21346BB65D43D9ADCBCF4",
+      "block": 11103501,
+      "gasUsed": "189697",
+      "feeUqor": "21372",
+      "explorer": "https://explore.qore.network/tx/AB781AE1C50776A7D9F59DF6AB2D67640999FD673EE21346BB65D43D9ADCBCF4"
+    },
+    "create": {
+      "hash": "0xd083fc1a6138cd5bfdfd94cbf78658ccee331a0171bb3e6270897ff75ceebd8f",
+      "nativeHash": "5E45D6BB167BCDB7F54547F57F0AD1877A7D9B1482B5DBF05526A1A69CB14087",
+      "block": 11103504,
+      "gasUsed": "897022",
+      "feeQor": "0.100914975",
+      "explorer": "https://explore.qore.network/tx/5E45D6BB167BCDB7F54547F57F0AD1877A7D9B1482B5DBF05526A1A69CB14087"
+    },
+    "voter1": {
+      "hash": "0xcdebd9cd1438bd9ae11cf24f9bc0e5d3eecfbac47aab8bd37dcc6307d52d309e",
+      "nativeHash": "BD3798E9D1B05D79975712259D878E3EAF11C2D813CCC0722B47DCA42A553F86",
+      "block": 11103512,
+      "gasUsed": "1362791",
+      "feeQor": "0.1533139875",
+      "explorer": "https://explore.qore.network/tx/BD3798E9D1B05D79975712259D878E3EAF11C2D813CCC0722B47DCA42A553F86"
+    },
+    "voter2": {
+      "hash": "0xd1a5b1e721a715aa5d7b892c765203efb38383b0193d1a8f398e1d501e626ea3",
+      "nativeHash": "9A8CED0923923F77FEAB2426F38BEDF33D9A590E97AF7CEAD318B5E9ED1CA7EA",
+      "block": 11103520,
+      "gasUsed": "1374707",
+      "feeQor": "0.1546545375",
+      "explorer": "https://explore.qore.network/tx/9A8CED0923923F77FEAB2426F38BEDF33D9A590E97AF7CEAD318B5E9ED1CA7EA"
+    },
+    "voter3": {
+      "hash": "0xff4a0ed745f7556682e1ec6ae3b7c05276bf4e900387399ab811e7f62991f87b",
+      "nativeHash": "C3BE24E38344B7F3BC46E317E09749872B64CD935CE97236850C9DC79E7CB5CA",
+      "block": 11103528,
+      "gasUsed": "1374599",
+      "feeQor": "0.1546423875",
+      "explorer": "https://explore.qore.network/tx/C3BE24E38344B7F3BC46E317E09749872B64CD935CE97236850C9DC79E7CB5CA"
+    },
+    "voter4": {
+      "hash": "0xb25bc6584c7b0cac2c699feeffdea4bbb2ea70e14f93c322d3f9d89f8cd6db50",
+      "nativeHash": "73D8EF59EEBB2CD3EFA9FF65C2DE5B0D031F0CFCAAAA1756CF65818D643C2507",
+      "block": 11103536,
+      "gasUsed": "1374755",
+      "feeQor": "0.1546599375",
+      "explorer": "https://explore.qore.network/tx/73D8EF59EEBB2CD3EFA9FF65C2DE5B0D031F0CFCAAAA1756CF65818D643C2507"
+    },
+    "voter5": {
+      "hash": "0x2b910e365e47fd5ae7abade70252cbfac6fb52a5419e79360b81bb18bcff756c",
+      "nativeHash": "0EEFA68F2B2C92AEAD6D8BC5E1A2C69A826A353BF68625D1E3FE202BF29952B4",
+      "block": 11103543,
+      "gasUsed": "1374623",
+      "feeQor": "0.1546450875",
+      "explorer": "https://explore.qore.network/tx/0EEFA68F2B2C92AEAD6D8BC5E1A2C69A826A353BF68625D1E3FE202BF29952B4"
+    },
+    "peek": {
+      "hash": "0xb5a799798c1c2ea3d0cb98ad7700d915bdfd56a1ce8848d8265cc82957eb8a63",
+      "nativeHash": "3CDCA4E5E755CBE1ACBD9E2414074339209B21845E623F104C6F491FA5806231",
+      "block": 11103546,
+      "gasUsed": "42149",
+      "feeQor": "0.0047417625",
+      "explorer": "https://explore.qore.network/tx/3CDCA4E5E755CBE1ACBD9E2414074339209B21845E623F104C6F491FA5806231"
+    },
+    "close": {
+      "hash": "0xc27430086cd2ff9481d6b41b9db151edb502f164c2f2c7d72027ec7212e1a8f3",
+      "nativeHash": "4426F5C923B9CAF2144A4278A47BA8DE33B327066B71ED34D036ECFB65B9E9ED",
+      "block": 11103628,
+      "gasUsed": "561609",
+      "feeQor": "0.0631810125",
+      "explorer": "https://explore.qore.network/tx/4426F5C923B9CAF2144A4278A47BA8DE33B327066B71ED34D036ECFB65B9E9ED"
+    },
+    "workerGas": {
+      "hash": "2EDAF4F74F52C4A3DDF37D3FF8F1AA47C2F13FAA2F0B081F77FA18CB14482D03",
+      "block": 11103745,
+      "gasUsed": "208978",
+      "feeUqor": "23488",
+      "explorer": "https://explore.qore.network/tx/2EDAF4F74F52C4A3DDF37D3FF8F1AA47C2F13FAA2F0B081F77FA18CB14482D03"
+    }
+  },
+  "maximumQor": "3",
+  "sponsor": {
+    "address": "0x3Bbd1B4B1E0A867893B01720718Ac02cd65C1eFE",
+    "recipient": "0xB0b16D97D7b930711D23F6fA2D9A03e44CbC0343",
+    "allocationQor": "1.45",
+    "debitQor": "1.471125"
+  },
+  "contract": "0x4b017ff36b2cb40e268819aa2a1b4c5735877f63",
+  "runtimeCodeHash": "0x01a5556aa7a9c16df6ee21ef253f50317f02db7e939de94b9dcc02447f6289a4",
+  "executor": "0x837f8277c539211ab45316381c61dc2f372a4b76",
+  "oracle": "0x02e87d3209d935260d02701a1f1809ae9c0dfae5",
+  "poll": {
+    "id": "1",
+    "title": "Which reading programme should open first?",
+    "labels": [
+      "Book exchange",
+      "Story hour",
+      "Local history"
+    ],
+    "closesAt": "11103624",
+    "tieRule": "lowest index"
+  },
+  "refusalsAtBlock": {
+    "count": 1,
+    "block": "11103546"
+  },
+  "request": {
+    "id": "23",
+    "handle": "0x66ed8a141e87b78ce072910f7d8edaa4ef0e368a83be84c5ac7c79750fae0501"
+  },
+  "workerFunding": [
+    {
+      "address": "0xE4684B2B81e73C4505f0375F10b6a514E9FDf699",
+      "uqor": "192843"
+    },
+    {
+      "address": "0x88b794Dafbb6F97b5090305fbD71EC06297a11aF",
+      "uqor": "115839"
+    }
+  ],
+  "settlement": {
+    "hash": "0x5c422961cdc71123e0153b200a2d0f3ab2b2ffed21124afa258e98addc074530",
+    "nativeHash": "14CC8DE7DCB2197ED041FBF121E0DEB66AE6A1704C032D056EFBFA285EEB307D",
+    "block": 11103830,
+    "gasUsed": "1500000",
+    "feeQor": "0.16875",
+    "explorer": "https://explore.qore.network/tx/14CC8DE7DCB2197ED041FBF121E0DEB66AE6A1704C032D056EFBFA285EEB307D",
+    "signers": [
+      0,
+      2
+    ],
+    "receiptHash": "0x2c95e7c3243cc1afc967f46f4b3acae58c0f1aedf933db42c0bf7516c899088b"
+  },
+  "winner": {
+    "index": 0,
+    "label": "Book exchange"
+  },
+  "countHandles": [
+    "0xed188d63fee2be3270322539b24a6e8eb8303a226364d503b1fd27887e6e0501",
+    "0xb0d2fccab6d26f14c5363dc2e85bf702752022fada0ff017139fb8cf853c0501",
+    "0xad6dc7da28099cd8f543dec38602cee62e11ab41fbc873ed66c2359a1a540501"
+  ],
+  "operatorFeesIncludingFundingFeeQor": "1.2850072125",
+  "status": "pass"
+}
