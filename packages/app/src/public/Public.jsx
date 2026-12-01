@@ -277,11 +277,11 @@ function Ballots() {
             const t = ballotTx(i) ?? b.transaction;
             return (
               <tr key={v}>
-                <td><a className="addr" href={addr(b.address)}>{short(b.address, 4)} ↗</a></td>
-                <td className="mono">{n(b.ciphertextBytes)} B</td>
-                <td className="mono">{n(b.encryptMs)} ms</td>
-                <td className="mono" title={b.handle}>{short(b.handle, 6)}</td>
-                <td><a className="mono" href={tx(t)}>{n(t.block)} ↗</a></td>
+                <td data-label="Voter"><a className="addr" href={addr(b.address)}>{short(b.address, 4)} ↗</a></td>
+                <td data-label="Ciphertext" className="mono">{n(b.ciphertextBytes)} B</td>
+                <td data-label="Encrypted in" className="mono">{n(b.encryptMs)} ms</td>
+                <td data-label="Ballot handle" className="mono" title={b.handle}>{short(b.handle, 6)}</td>
+                <td data-label="Block"><a className="mono" href={tx(t)}>{n(t.block)} ↗</a></td>
               </tr>
             );
           })}
@@ -608,11 +608,11 @@ function Receipts() {
               <tbody>
                 {rows.map(([v, r]) => (
                   <tr key={v}>
-                    <td><a className="addr" href={addr(r.voter ?? proof.ballots[v]?.address)}>{short(r.voter ?? proof.ballots[v]?.address, 4)} ↗</a></td>
-                    <td className="mono">#{r.request}</td>
-                    <td>{r.verifiedNodes?.map((k) => <span key={k} className="chip on">Node {k}</span>)}</td>
-                    <td>{r.matched ? <span className="verdict-tag tag-green">Matched</span> : <span className="verdict-tag tag-red">No match</span>}</td>
-                    <td><a href={"?receipt=" + r.transaction.hash}>Decode</a> · <a className="mono" href={tx(r.transaction)}>{n(r.transaction.block)} ↗</a></td>
+                    <td data-label="Voter"><a className="addr" href={addr(r.voter ?? proof.ballots[v]?.address)}>{short(r.voter ?? proof.ballots[v]?.address, 4)} ↗</a></td>
+                    <td data-label="Request" className="mono">#{r.request}</td>
+                    <td data-label="Envelopes verified">{r.verifiedNodes?.map((k) => <span key={k} className="chip on">Node {k}</span>)}</td>
+                    <td data-label="Client check">{r.matched ? <span className="verdict-tag tag-green">Matched</span> : <span className="verdict-tag tag-red">No match</span>}</td>
+                    <td data-label="Transaction"><span className="cell-links"><a href={"?receipt=" + r.transaction.hash}>Decode</a><a className="mono" href={tx(r.transaction)}>{n(r.transaction.block)} ↗</a></span></td>
                   </tr>
                 ))}
               </tbody>
