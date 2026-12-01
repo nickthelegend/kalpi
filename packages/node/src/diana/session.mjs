@@ -105,8 +105,16 @@ export async function evm(name, who, call) {
 export const read = (address, contract, functionName, args = [], blockNumber) =>
   pub.readContract({address, abi:abi(contract), functionName, args, blockNumber});
 export function run(main) {
+  const lock = path.join(dir, "operator.pid");
+  if (fs.existsSync(lock)) {
+    const pid = Number(fs.readFileSync(lock,"utf8"));
+    try { process.kill(pid,0); throw Error("Diana operator already running"); }
+    catch (err) { if (err.code !== "ESRCH") throw err; }
+    fs.unlinkSync(lock);
+  }
+  fs.writeFileSync(lock,String(process.pid),{flag:"wx",mode:0o600});
   main().catch(e => {
     console.error(String(e.shortMessage ?? e.message).split("\n").slice(0,3).join(" ").replace(/(?:0x)?[a-f0-9]{65,}/gi,"[bytes omitted]").slice(0,450));
     process.exitCode = 1;
-  });
+  }).finally(()=>{ if (fs.readFileSync(lock,"utf8") === String(process.pid)) fs.unlinkSync(lock); });
 }

@@ -20,6 +20,10 @@ Start `./scripts/local.sh app`. From a second terminal in the same checkout, run
 
 The check uses Alice and Bob in one temporary browser profile. It verifies the ciphertext record, sealed turnout, the organiser's refusal, the 1 / 0 / 1 result, three option-specific signer receipts and both voters’ unsealed choices after switching accounts. It checks the voting flow and all four documentation pages for overflow at 375 and 1440 px, then opens the published proof and contract source. The [1600 × 900 cover](docs/shots/featured-16x9.png) uses generated artwork. The ballot, encryption and reveal captures show the live browser election. Each run creates a new poll. Keep a voter's browser profile to retain their private receipt keys.
 
-## Testnet
+## Diana verification
 
-**Diana deployment is BLOCKED** until the deployer and voters receive test QOR from Nick's authenticated faucet session. The browser needs QoreX ML-DSA-87 signing and a Diana deployment configuration. [Nick's handoff](docs/NICK.md)
+Run `node packages/node/src/diana/verify.mjs` after installing workspace dependencies. This read-only check verified **28 committed transactions** across the two transaction formats. It matched the deployed runtime hash, constructor wiring, six key registrations and seal bindings against the public chain. It also replayed the two refused oracle calls at block 11,076,331. Diana reported **zero** `BallotCast` events for poll 1 at verification. [Transcript](docs/proof/diana-e2e.json) · [Manifest](deployments/diana.json)
+
+The funding transaction distributed 7.2 test QOR. Its native fee was 0.04217 QOR. The deployer balance moved from 49.815479925 to 42.573309925 QOR. Account registration and application fees come from those allocations. [Funding receipt](https://explore.qore.network/tx/0B25E8C7BDD02DA3C02275A1A7129D82D08C269B4027F22D1EB1825B8E5C5343)
+
+The operator generated five distinct compact TFHE inputs. Their SHA-256 fingerprints and byte lengths are recorded before attestation. The Diana gateway returned HTTP 503. Ballot inclusion, post-close threshold results and five recipient-side matches still need the live Fhish service. [Operator instructions](docs/DEPLOY.md)

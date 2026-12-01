@@ -64,10 +64,18 @@ run(async () => {
     creationBytecodeHash:keccak256(contract.bytecode.object),constructorArguments:[dep.executor, dep.oracle],
     fhish:{executor:dep.executor,oracle:dep.oracle,committee:dep.committee,settlement:dep.settlement,sealKeys:dep.sealKeys,keySetId:dep.keySetId},
     proof:"../docs/proof/diana-e2e.json"};
-  put(path.join(ROOT,"deployments/diana.json"),manifest);
+  const file = path.join(ROOT,"deployments/diana.json");
+  if (fs.existsSync(file)) {
+    const previous = JSON.parse(fs.readFileSync(file));
+    assert.equal(previous.tally,tally);
+    if (previous.election) manifest.election = previous.election;
+  }
+  put(file,manifest);
   for (const r of roles) {
     const p = people[r], targets = [tally,dep.oracle,dep.sealKeys];
-    await native(r + ".scope",p,[windowMessage(p,targets,12,3200,1500000)]);
+    const previous = proof.transactions[r + ".scope"]?.block && await get("/qorechain/pqc/v1/evm_window/" + p.sender.bech32);
+    const scopeName = previous && !previous.live ? r + ".renewScope." + previous.expiry_height : r + ".scope";
+    await native(scopeName,p,[windowMessage(p,targets,12,3200,1500000)]);
     const w = await get("/qorechain/pqc/v1/evm_window/" + p.sender.bech32);
     assert.deepEqual(w.allowed_targets.map(t=>t.toLowerCase()).sort(),targets.map(t=>t.toLowerCase()).sort());
     const pk = toHex(p.pq.publicKey), kem = toHex(p.sealKeys.mlkemPublicKey), x = toHex(p.sealKeys.x25519PublicKey);
