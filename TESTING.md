@@ -22,7 +22,7 @@ The check uses Alice and Bob in one temporary browser profile. It verifies the c
 
 ## Diana verification
 
-Run `node packages/node/src/diana/verify.mjs` after installing workspace dependencies. This read-only check verified **28 committed transactions** across the two transaction formats. It matched the deployed runtime hash, constructor wiring, six key registrations and seal bindings against the public chain. It also replayed the two refused oracle calls at block 11,076,331. Diana reported **zero** `BallotCast` events for poll 1 at verification. [Transcript](docs/proof/diana-e2e.json) · [Manifest](deployments/diana.json)
+Run `node packages/node/src/diana/verify.mjs` after installing workspace dependencies. This read-only check verified **28 committed transactions** across the two transaction formats. It matched the deployed runtime hash, constructor wiring, six key registrations and seal bindings against the public chain. It also replayed the two refused oracle calls at block 11,076,331. Diana reported **zero** `BallotCast` events for poll 1. A second state read at block 11,076,725 confirmed that its voting deadline had passed with zero ballots. The local Foundry runtime, with the immutable oracle address applied, matched the Diana bytecode byte for byte. [Transcript](docs/proof/diana-e2e.json) · [Manifest](deployments/diana.json)
 
 The funding transaction distributed 7.2 test QOR. Its native fee was 0.04217 QOR. The deployer balance moved from 49.815479925 to 42.573309925 QOR. Account registration and application fees come from those allocations. [Funding receipt](https://explore.qore.network/tx/0B25E8C7BDD02DA3C02275A1A7129D82D08C269B4027F22D1EB1825B8E5C5343)
 

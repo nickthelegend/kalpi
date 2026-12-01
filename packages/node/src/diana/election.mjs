@@ -46,7 +46,10 @@ async function peek(id, org) {
 }
 function privateBallot(role) {
   const file = path.join(dir,role + ".choice");
-  if (!fs.existsSync(file)) fs.writeFileSync(file,String(randomInt(3)),{mode:0o600,flag:"wx"});
+  if (!fs.existsSync(file)) {
+    assert(!proof.preparedInputs?.[role], "Missing original private ballot for " + role);
+    fs.writeFileSync(file,String(randomInt(3)),{mode:0o600,flag:"wx"});
+  }
   return Number(fs.readFileSync(file,"utf8"));
 }
 async function unseal(role, voter, id) {
@@ -55,8 +58,8 @@ async function unseal(role, voter, id) {
   const req = await eventOf(tx,dep.oracle,"FhishDecryptionOracle","UserDecryptionRequested");
   const answers = [], indices = [];
   for (const url of nodes) {
-    const r = await fetch(url + "/user-decrypt",{method:"POST",headers:{"content-type":"application/json"},body:JSON.stringify({id:String(req.id)}),signal:AbortSignal.timeout(45000)});
-    if (!r.ok) continue;
+    const r = await fetch(url + "/user-decrypt",{method:"POST",headers:{"content-type":"application/json"},body:JSON.stringify({id:String(req.id)}),signal:AbortSignal.timeout(45000)}).catch(()=>null);
+    if (!r?.ok) continue;
     const a = await r.json();
     assert([0,1,2].includes(a.node) && !indices.includes(a.node));
     const key = await read(dep.committee,"FhishCommittee","nodeKeyHash",[BigInt(a.node)]);
