@@ -88,6 +88,64 @@
       "ciphertextBytes": 16883,
       "encryptMs": 179,
       "signedText": "Secret Tally ballot 0x9b4c56c52c8d79541b540a265a19f42b82f504aa3436be4c2f26525a346d7e84"
+    },
+    "fund.testJudge": {
+      "hash": "86F70AF4606285AAE5A66889C2898DBE899FDF7832D4A6D5739CE9DDA89F2DB5",
+      "block": 11084505,
+      "gasUsed": "201025",
+      "feeUqor": "22610",
+      "explorer": "https://explore.qore.network/tx/86F70AF4606285AAE5A66889C2898DBE899FDF7832D4A6D5739CE9DDA89F2DB5"
+    },
+    "fund.testJudge.topUp": {
+      "hash": "D6799C51D1B095995C2FB8AE25CD5E1A454E52B5BA519CA630B3D2DE1D05DAB7",
+      "block": 11084512,
+      "gasUsed": "187310",
+      "feeUqor": "21101",
+      "explorer": "https://explore.qore.network/tx/D6799C51D1B095995C2FB8AE25CD5E1A454E52B5BA519CA630B3D2DE1D05DAB7"
+    },
+    "testJudge.registerMLDSA": {
+      "hash": "B8404CFE7895261778C067285810730A0C110B0405607AAF329FA793459E01E8",
+      "block": 11084514,
+      "gasUsed": "278356",
+      "feeUqor": "31116",
+      "explorer": "https://explore.qore.network/tx/B8404CFE7895261778C067285810730A0C110B0405607AAF329FA793459E01E8"
+    },
+    "walletBallot.testJudge.browser": {
+      "hash": "0x849ff4058bfd2609f496071165088fb6586aeb97996b083c57b2257aa924800e",
+      "block": 11084605,
+      "gasUsed": "1374528",
+      "feeQor": "0.1546344",
+      "from": "0x3ce6f34e0380ff2e9b867bbfcd5b7e7aca4ad3a5",
+      "how": "scripts/qorex-e2e.mjs: the live page with @qorechain/qorex-wallet-mock (planned profile, real QoreSign signing) as the test judge; the 375 px run was then refused with 'already voted'"
+    },
+    "fund.testJudge1": {
+      "hash": "D66BED51B0253BCE51ADEDA703C8523118B794B2009C552667B96AC3392A71E6",
+      "block": 11084692,
+      "gasUsed": "200959",
+      "feeUqor": "22606",
+      "explorer": "https://explore.qore.network/tx/D66BED51B0253BCE51ADEDA703C8523118B794B2009C552667B96AC3392A71E6"
+    },
+    "fund.testJudge1.topUp": {
+      "hash": "B2C92E5FEF11EB7540ADBC4DD6F913B8A5DA97089FCDF0FB7E5DBA5C8E7E8859",
+      "block": 11084694,
+      "gasUsed": "187346",
+      "feeUqor": "21108",
+      "explorer": "https://explore.qore.network/tx/B2C92E5FEF11EB7540ADBC4DD6F913B8A5DA97089FCDF0FB7E5DBA5C8E7E8859"
+    },
+    "testJudge1.registerMLDSA": {
+      "hash": "F92E1D6B62345890608700CD767730972B4B816C2651CE6B277381529F3CC977",
+      "block": 11084697,
+      "gasUsed": "278356",
+      "feeUqor": "31116",
+      "explorer": "https://explore.qore.network/tx/F92E1D6B62345890608700CD767730972B4B816C2651CE6B277381529F3CC977"
+    },
+    "walletBallot.testJudge1.production": {
+      "hash": "0x6c8d9d6c8adf329f022586acb5e20f6025783f886c0dd0ff55e810130c23b8e7",
+      "block": 11084707,
+      "gasUsed": "1374444",
+      "feeQor": "0.15462495",
+      "from": "0x3ce6f34e0380ff2e9b867bbfcd5b7e7aca4ad3a5",
+      "how": "scripts/qorex-e2e.mjs against https://secret-tally-qorechain.vercel.app (Vercel /api/relay) with @qorechain/qorex-wallet-mock as test judge 1; the 375 px run was then refused with 'already voted'"
     }
   },
   "accounts": {
@@ -95,6 +153,16 @@
     "relayer": {
       "hex": "0x3cE6f34e0380Ff2E9B867BBFcd5B7e7ACa4Ad3a5",
       "native": "qor18nn0xnsrsrljaxux0wlu6km70t9y45a9uhf7d2"
+    },
+    "testJudge": {
+      "native": "qor1qfwdzrda998vxdl00mpcmgnvllfnn3nszjsl2u",
+      "hex": "0x025CD10dBD294EC337EF7EC38da26CfFd339C670",
+      "derivation": "m/44'/118'/0'/0/0 + canonical ML-DSA-87 (as QoreX)"
+    },
+    "testJudge1": {
+      "native": "qor19c6xzd5xfw69gzwjzlpl6cr7a6gsu7nexdy0es",
+      "hex": "0x2E346136864bb45409d217c3fD607eeE910E7a79",
+      "derivation": "m/44'/118'/0'/0/1 + canonical ML-DSA-87 (as QoreX)"
     }
   },
   "tally": "0x6b1ccb60ddda5d69199f08302e8ae45668432a88",

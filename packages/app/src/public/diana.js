@@ -1,10 +1,11 @@
 // The public site's data: everything is read live from qorechain-diana (EVM chain 9800) and the hosted Fhish
 // relayer; the deployment record only supplies addresses and the transaction list to link to the explorer.
-import { createPublicClient, decodeAbiParameters, defineChain, getAddress, hexToBytes, http, keccak256, parseAbi, toHex } from "viem";
+import { createPublicClient, decodeAbiParameters, decodeFunctionResult, defineChain, encodeFunctionData, getAddress, hexToBytes, http, keccak256, parseAbi, toHex } from "viem";
 import deployment from "../../../../deployments/diana.json";
 import proof from "../../../../docs/proof/diana-e2e.json";
+import v2 from "../../../../docs/proof/diana-v2.json";
 
-export { deployment, proof };
+export { deployment, proof, v2 };
 export const RPC = "https://evm-testnet.qore.host";
 export const EXPLORER = "https://explore.qore.network";
 /** The hosted Fhish relayer for Diana, and the same-origin path this site reaches it by (see vite.config.js, vercel.json). */
@@ -137,11 +138,11 @@ export async function sealChoice(choice) {
 
 /** Step 2. The Diana coprocessor expands and attests the ciphertext with its ML-DSA-87 key; we check that
  *  signature here against the key hash pinned in the executor contract. */
-export async function attestBallot(sealed, voter) {
+export async function attestBallot(sealed, voter, app = deployment.tally) {
   const r = await fetch(`${RELAYER}/input`, {
     method: "POST",
     headers: { "content-type": "application/json" },
-    body: JSON.stringify({ ty: 5, list: sealed.hex, user: voter, app: deployment.tally }),
+    body: JSON.stringify({ ty: 5, list: sealed.hex, user: voter, app }),
     signal: AbortSignal.timeout(60_000),
   });
   const j = await r.json().catch(() => ({}));
@@ -150,7 +151,7 @@ export async function attestBallot(sealed, voter) {
   const ex = deployment.fhish.executor;
   const [pinned, digest] = await Promise.all([
     pub.readContract({ address: ex, abi: executorAbi, functionName: "coprocessorKeyHash" }),
-    pub.readContract({ address: ex, abi: executorAbi, functionName: "inputAttestationDigest", args: [j.handle, ctDigest, voter, deployment.tally] }),
+    pub.readContract({ address: ex, abi: executorAbi, functionName: "inputAttestationDigest", args: [j.handle, ctDigest, voter, app] }),
   ]);
   const mldsa87 = await pqc();
   const ok = keccak256(pk) === pinned && mldsa87.verify(hexToBytes(pk), hexToBytes(digest), hexToBytes(sig));
@@ -180,3 +181,42 @@ export async function chainVerdict(att, signed, who) {
     return { accepted: false, name: name ?? null, message: e.shortMessage ?? e.message };
   }
 }
+
+// ---------------------------------------------------------------- v2: the judges' poll, voted from a QoreX wallet
+
+const v2Abi = parseAbi([
+  "function election(uint256 id) view returns ((address organiser,string title,uint8 options,uint64 closesAt,uint64 ballots,bool closed,uint8 pending,bool finalised))",
+  "function labels(uint256 id) view returns (string[])",
+  "function ballotDigest(uint256 id,bytes32 inputHandle,address voter) view returns (bytes32)",
+  "function walletBallotMessage(uint256 id,bytes32 inputHandle,address voter) view returns (bytes)",
+  "function voted(uint256 id,bytes32 nullifier) view returns (bool)",
+]);
+export const V2_POLL = BigInt(v2.poll.id);
+
+export async function loadV2() {
+  const [head, e, labels] = await Promise.all([
+    pub.getBlockNumber(),
+    pub.readContract({ address: v2.tally, abi: v2Abi, functionName: "election", args: [V2_POLL] }),
+    pub.readContract({ address: v2.tally, abi: v2Abi, functionName: "labels", args: [V2_POLL] }),
+  ]);
+  return { head: Number(head), e, labels };
+}
+
+/** QoreChain's pqcKeyStatus precompile, read directly: the account's registered ML-DSA-87 key, if any. */
+export async function pqcKeyStatus(account) {
+  const data = await pub.call({ to: "0x0000000000000000000000000000000000000a02", data: encodeFunctionData({ abi: keyStatusAbi, functionName: "pqcKeyStatus", args: [account] }) });
+  if (!data.data || data.data.length < 2 + 128 * 2) throw new Error("The pqcKeyStatus precompile did not answer.");
+  const [registered, algorithm, publicKey, proven] = decodeFunctionResult({ abi: keyStatusAbi, functionName: "pqcKeyStatus", data: data.data });
+  return { registered, algorithm, publicKey, proven, keyHash: registered ? keccak256(publicKey) : null };
+}
+const keyStatusAbi = parseAbi(["function pqcKeyStatus(address account) view returns (bool registered,uint8 algorithm,bytes publicKey,bool possessionProven)"]);
+
+export async function v2Digest(handle, voter) {
+  const [digest, message, already] = await Promise.all([
+    pub.readContract({ address: v2.tally, abi: v2Abi, functionName: "ballotDigest", args: [V2_POLL, handle, voter] }),
+    pub.readContract({ address: v2.tally, abi: v2Abi, functionName: "walletBallotMessage", args: [V2_POLL, handle, voter] }),
+    Promise.resolve(null),
+  ]);
+  return { digest, message, already };
+}
+export const hasVoted = (publicKey) => pub.readContract({ address: v2.tally, abi: v2Abi, functionName: "voted", args: [V2_POLL, keccak256(publicKey)] });

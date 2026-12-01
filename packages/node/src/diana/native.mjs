@@ -64,8 +64,12 @@ export async function sendNative(
   );
   const native = account.base_account ?? account;
   const bodyBytes = message(...messages.map((m) => field(1, encodeAny(m))));
+  // QoreX's native accounts are Cosmos secp256k1 (m/44'/118'); the operator accounts here are eth_secp256k1.
   const pubKey = encodeAny({
-    typeUrl: "/cosmos.evm.crypto.v1.ethsecp256k1.PubKey",
+    typeUrl:
+      classical.type === "secp256k1"
+        ? "/cosmos.crypto.secp256k1.PubKey"
+        : "/cosmos.evm.crypto.v1.ethsecp256k1.PubKey",
     value: field(1, classical.publicKey),
   });
   const sequence = BigInt(native.sequence);

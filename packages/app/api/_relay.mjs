@@ -36,7 +36,7 @@ export class RelayError extends Error {
 }
 
 function relayer(env) {
-  const evmKey = env.RELAYER_EVM_KEY, seed = env.RELAYER_MLDSA_SEED;
+  const evmKey = env.RELAYER_EVM_KEY?.trim(), seed = env.RELAYER_MLDSA_SEED?.trim();
   if (!evmKey || !seed) throw new RelayError(503, "Setup required: the relayer keys are not configured on this deployment.", "SetupRequired");
   const account = privateKeyToAccount(evmKey.startsWith("0x") ? evmKey : `0x${evmKey}`);
   const classical = classicalKeyFromPrivate(fromHex(evmKey.replace(/^0x/, "")), "eth_secp256k1");

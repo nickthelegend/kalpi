@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { Suspense, lazy, useEffect, useState } from "react";
 import { parseAbi, parseEventLogs } from "viem";
 import {
   EXPLORER, POLL_ID, RELAYER_URL, addr, attestBallot, chainVerdict, deployment, loadPoll, n, peek, proof, pub,
@@ -7,6 +7,7 @@ import {
 import "./design.css";
 
 const REPO = "https://github.com/nickthelegend/secret-tally";
+const Wallet = lazy(() => import("./Wallet.jsx"));
 const voters = Object.keys(proof.ballots ?? {}).sort();
 const lastBallotBlock = Math.max(...(deployment.election.ballots ?? []).map((b) => b.block));
 const letter = (i) => String.fromCharCode(65 + i);
@@ -60,6 +61,7 @@ export default function Public() {
             <Trust poll={live.poll} />
             <Numbers poll={live.poll} />
             <PollSection poll={live.poll} relayer={live.relayer} />
+            <Suspense fallback={<div className="state" role="status" style={{ marginTop: 84 }}><span className="pulse" /><div><h3>Loading the QoreX wallet desk…</h3></div></div>}><Wallet /></Suspense>
             <Register poll={live.poll} />
             <Reveal poll={live.poll} />
             <Receipts />
@@ -93,7 +95,7 @@ export function Mark({ size = 30 }) {
   );
 }
 const Wordmark = ({ sm }) => <a className={`wordmark ${sm ? "wordmark--sm" : ""}`} href="/"><Mark /><b>Secret Tally</b></a>;
-const LINKS = [["The poll", "#poll"], ["Register", "#register"], ["Reveal", "#reveal"], ["Receipts", "#receipts"], ["Verify", "#verify"], ["Docs", "/docs"]];
+const LINKS = [["The poll", "#poll"], ["Vote with QoreX", "#judges"], ["Register", "#register"], ["Reveal", "#reveal"], ["Receipts", "#receipts"], ["Verify", "#verify"], ["Docs", "/docs"]];
 
 function LivePill({ live }) {
   const head = live?.poll?.head;
