@@ -1,14 +1,14 @@
 import assert from "node:assert/strict";
 import fs from "node:fs";
 import path from "node:path";
-import { randomInt } from "node:crypto";
+import { createHash, randomInt } from "node:crypto";
 import { decodeEventLog, encodeAbiParameters, hexToBytes, keccak256, toHex } from "viem";
 import { mldsa87 } from "@qorechain/pqc";
 import { envelopeFromText, open } from "@qorechain/qoreseal";
 import * as wasm from "node-tfhe";
 import { encryptWasm, fetchPublicKey, submitInput } from "@fhish/node/src/client.mjs";
 import { combinePartials } from "@fhish/node/src/shared.mjs";
-import { ROOT, abi, dep, dir, evm, evmReceipt, participant, preflight, proof, pub, put, read, roles, run, save, sleep } from "./session.mjs";
+import { ROOT, abi, dep, dir, evm, evmReceipt, participant, preflight, proof, pub, put, read, roles, run, save, sleep, upstream } from "./session.mjs";
 
 const manifestFile = path.join(ROOT,"deployments/diana.json");
 const manifest = JSON.parse(fs.readFileSync(manifestFile));
@@ -68,7 +68,7 @@ async function unseal(role, voter, id) {
     const plain = open({chainId:"qorechain-diana",purpose:"fhish-user-decrypt",envelope,keys:voter.sealKeys,
       aad:new TextEncoder().encode([req.id,handle,voter.sender.hex.toLowerCase()].join("|"))});
     const part = JSON.parse(new TextDecoder().decode(plain));
-    assert.equal(part.node,a.node);
+    assert.equal(part.node,a.node); assert.equal(part.handle,handle); assert.equal(part.requestId,String(req.id));
     answers.push(part); indices.push(a.node);
     if (new Set(answers.flatMap(p=>Object.keys(p.partials))).size === 3) break;
   }
@@ -93,22 +93,45 @@ run(async () => {
   save();
   if (process.argv.includes("--open-only")) return;
   if (proof.status === "pass") return;
+  const voters = roles.slice(1);
+  // This is the public compact encryption key distributed by the ceremony.
+  // A ballot can be encrypted before the input attestation service is online.
+  const tfhe = path.join(upstream,".data/diana/keys/tfhe");
+  assert.equal(JSON.parse(fs.readFileSync(path.join(tfhe,"key_set.json"))).key_set_id,dep.keySetId);
+  const publicKey = fs.readFileSync(path.join(tfhe,"public_key.bin"));
+  proof.preparedInputs ??= {};
+  for (const role of voters) {
+    const file = path.join(dir,role + ".tfhe");
+    if (!fs.existsSync(file)) {
+      assert(!proof.preparedInputs[role], "Missing original ciphertext");
+      const t = performance.now();
+      const list = await encryptWasm(wasm,publicKey,5,BigInt(privateBallot(role)));
+      const encryptMs = Math.round(performance.now()-t);
+      const ciphertext = Buffer.from(list.slice(2),"hex");
+      fs.writeFileSync(file,ciphertext,{flag:"wx",mode:0o600});
+      proof.preparedInputs[role] = {ciphertextBytes:ciphertext.length,encryptMs,
+        sha256:createHash("sha256").update(ciphertext).digest("hex")};
+      save();
+    }
+    assert.equal(createHash("sha256").update(fs.readFileSync(file)).digest("hex"),proof.preparedInputs[role].sha256);
+  }
   const status = await fetch(gateway+"/status",{signal:AbortSignal.timeout(8000)});
-  if (!status.ok) throw Error("Diana input gateway unavailable, HTTP " + status.status);
+  if (!status.ok) {
+    proof.relayerCheck = {gateway,checkedAt:new Date().toISOString(),httpStatus:status.status};
+    save(); throw Error("Diana input gateway unavailable, HTTP " + status.status);
+  }
   const health = await status.json();
   assert.equal(health.network,"diana");
   assert.equal(health.executor.toLowerCase(),dep.executor.toLowerCase());
-  const netKey = await fetchPublicKey(gateway);
-  const voters = roles.slice(1);
+  assert(publicKey.equals(await fetchPublicKey(gateway)), "Relayer public key differs from the Diana ceremony");
   proof.ballots ??= {};
   for (const role of voters) {
     const voter = participant(role);
     const name = role + ".vote";
     if (!proof.transactions[name]) {
       assert(await pub.getBlockNumber() < closesAt, "Voting deadline passed");
-      const t = performance.now();
-      const list = await encryptWasm(wasm,netKey,5,BigInt(privateBallot(role)));
-      const encryptMs = Math.round(performance.now()-t);
+      const list = toHex(fs.readFileSync(path.join(dir,role + ".tfhe")));
+      const {encryptMs} = proof.preparedInputs[role];
       const input = await submitInput(gateway,{ty:5,list,user:voter.sender.hex,app:tally});
       const digest = await poll("ballotDigest",[id,input.handle,voter.sender.hex]);
       const sig = toHex(mldsa87.sign(voter.pq.secretKey,hexToBytes(digest)));

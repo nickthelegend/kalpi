@@ -329,5 +329,37 @@
         "revert": "NotPubliclyDecryptable"
       }
     }
+  },
+  "preparedInputs": {
+    "voter1": {
+      "ciphertextBytes": 16883,
+      "encryptMs": 15,
+      "sha256": "467f847fd606de490863c40a2e9ff9fcc9fc806e56b363bb3373bfcba41dd1c3"
+    },
+    "voter2": {
+      "ciphertextBytes": 16883,
+      "encryptMs": 2,
+      "sha256": "8ee6cfdb12552bbff71af73266c128369a856efc11e6257ea330ab2540538a82"
+    },
+    "voter3": {
+      "ciphertextBytes": 16883,
+      "encryptMs": 2,
+      "sha256": "d90e466623dda1d39d66ffccab4b25dad4b666504cef88aca24ee7b9dfdb1d16"
+    },
+    "voter4": {
+      "ciphertextBytes": 16883,
+      "encryptMs": 2,
+      "sha256": "87b9b764c1c3a97df4313b826f8349098212ca3704daf9078d62c8117d65de42"
+    },
+    "voter5": {
+      "ciphertextBytes": 16883,
+      "encryptMs": 2,
+      "sha256": "3d040df6728139679790065a2568a7d0861fb189d10a7a2ff605cdedf9813203"
+    }
+  },
+  "relayerCheck": {
+    "gateway": "https://fhish-api.201-18-198-162.sslip.io",
+    "checkedAt": "2026-12-01T08:00:57.490Z",
+    "httpStatus": 503
   }
 }
