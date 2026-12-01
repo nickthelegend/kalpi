@@ -4,7 +4,7 @@ cd "$(dirname "$0")/.."
 mode=${1:-app}
 case "$mode" in app|verify) ;; *) echo "Usage: $0 [app|verify]" >&2; exit 2 ;; esac
 # Grokbot checkouts share one heavy-job slot. Standalone clones use a local lock.
-locks="${SECRET_TALLY_LOCK_DIR:-../../.locks}"
+locks="${KALPI_LOCK_DIR:-../../.locks}"
 [[ -d "$locks" ]] || locks=.data/locks
 mkdir -p "$locks"
 lock="$locks/heavy"
@@ -20,10 +20,10 @@ done
 echo "$$" > "$lock/pid"
 stack=0
 preview=''
-compose=(docker compose -p "secrettally$$" -f scripts/compose.yml)
+compose=(docker compose -p "kalpi$$" -f scripts/compose.yml)
 cleanup() {
   [[ -z "$preview" ]] || kill "$preview" 2>/dev/null || :
-  if [[ "$stack" == 1 ]]; then "${compose[@]}" down -v >/dev/null || echo "Check disposable Compose project secrettally$$" >&2; fi
+  if [[ "$stack" == 1 ]]; then "${compose[@]}" down -v >/dev/null || echo "Check disposable Compose project kalpi$$" >&2; fi
   [[ "$(cat "$lock/pid" 2>/dev/null)" != "$$" ]] || rm -rf "$lock"
 }
 trap cleanup EXIT
@@ -48,14 +48,15 @@ fi
 for port in 8701 8710 8711 8712; do wait_for ready "$port"; done
 mkdir -p .data
 docker exec "$cop" cat /repo/deployments/local.json > .data/docker-deployment.json
-export SECRET_TALLY_RELAYER_READY=1
+export KALPI_RELAYER_READY=1
 (cd packages/contracts && forge build)
 if [[ "$mode" == verify ]]; then
   (cd packages/contracts && forge test)
   node packages/node/src/e2e.mjs
+  node packages/node/src/e2e.mjs --winner-only
 else
   node packages/node/src/serve.mjs
-  pnpm --filter @secret-tally/app build
+  pnpm --dir packages/app build
   (cd packages/app && exec node node_modules/vite/bin/vite.js preview --host 127.0.0.1) &
   preview=$!
   wait "$preview"

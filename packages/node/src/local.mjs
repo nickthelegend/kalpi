@@ -33,7 +33,7 @@ export async function localRelayer() {
 }
 
 export async function deployTally({ org, dep }) {
-  const t = artifact("SecretTally");
+  const t = artifact("KalpiPoll");
   const hash = await org.wallet.deployContract({
     abi: t.abi,
     bytecode: t.bytecode.object,
@@ -42,6 +42,6 @@ export async function deployTally({ org, dep }) {
   });
   const receipt = await org.pub.waitForTransactionReceipt({ hash });
   if (receipt.status !== "success" || !receipt.contractAddress)
-    throw new Error("Secret Tally deployment reverted");
+    throw new Error("KalpiPoll deployment reverted");
   return receipt;
 }

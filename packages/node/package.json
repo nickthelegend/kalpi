@@ -1,10 +1,10 @@
 {
-  "name": "@secret-tally/node",
+  "name": "@kalpi/node",
   "version": "0.1.0",
   "private": true,
   "type": "module",
   "license": "MIT",
-  "description": "Secret Tally scripts on the Fhish relayer: deploy, end-to-end election",
+  "description": "Kalpi poll deployment and end-to-end verification on Fhish",
   "scripts": {
     "e2e": "node src/e2e.mjs"
   },
@@ -15,6 +15,7 @@
     "@qorechain/qoreseal": "0.1.0",
     "@qorechain/qoresign": "0.1.0",
     "node-tfhe": "1.8.2",
-    "viem": "2.37.9"
+    "viem": "2.37.9",
+    "@kalpi/sdk": "workspace:*"
   }
 }

@@ -78,6 +78,9 @@ importers:
       '@fhish/node':
         specifier: workspace:*
         version: link:../../vendor/fhish/packages/node
+      '@kalpi/sdk':
+        specifier: workspace:*
+        version: link:../sdk
       '@qorechain/pqc':
         specifier: 0.2.3
         version: 0.2.3
@@ -90,6 +93,12 @@ importers:
       node-tfhe:
         specifier: 1.8.2
         version: 1.8.2
+      viem:
+        specifier: 2.37.9
+        version: 2.37.9(bufferutil@4.2.0)(utf-8-validate@5.0.10)(zod@4.6.7)
+
+  packages/sdk:
+    dependencies:
       viem:
         specifier: 2.37.9
         version: 2.37.9(bufferutil@4.2.0)(utf-8-validate@5.0.10)(zod@4.6.7)

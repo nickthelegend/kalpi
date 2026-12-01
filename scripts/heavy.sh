@@ -2,7 +2,7 @@
 # Serialize memory-intensive jobs across the Grokbot checkouts.
 set -eu
 root="$(cd "$(dirname "$0")/.." && pwd)"
-locks="${SECRET_TALLY_LOCK_DIR:-$root/../../.locks}"
+locks="${KALPI_LOCK_DIR:-$root/../../.locks}"
 [[ -d "$locks" ]] || locks="$root/.data/locks"
 mkdir -p "$locks"
 lock="$locks/heavy"
