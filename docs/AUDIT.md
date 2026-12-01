@@ -1,6 +1,6 @@
 # PQC audit notes
 
-Every place Secret Tally and the Fhish contracts it runs on call QoreChain's two PQC precompiles, what each call
+Every place Kalpi and the Fhish contracts it runs on call QoreChain's two PQC precompiles, what each call
 protects, and the tests and live transactions that exercise it. Written for the QCAI audit (Post-Quantum dApp track
 FAQ: "explain your PQC design in docs/AUDIT.md").
 
@@ -18,7 +18,7 @@ The addresses are written in lowercase constants (the QoreChain FAQ warns that a
 
 ## Call sites
 
-### Secret Tally ([`SecretTally.sol`](../packages/contracts/src/SecretTally.sol))
+### Kalpi ([`SecretTally.sol`](../packages/contracts/src/SecretTally.sol))
 
 | # | Call | Where | What it protects |
 |---|---|---|---|
@@ -54,7 +54,7 @@ the native key records. The ballot signatures in the wallet tests are made over 
 | F-4, F-5 | [`test_registersAKemKeyBoundByAnMlDsaSignature`](../vendor/fhish/packages/contracts/test/SealKeyRegistry.t.sol) | `test_aBindingSignedForSomeoneElseIsRejected`, `test_onQoreChainTheKeyMustBeTheAccountsRegisteredPqcKey` |
 | `PQC.sol` guards | [`test_realMlDsa87AcceptsAndRejects`](../vendor/fhish/packages/contracts/test/Pqc.t.sol) | `test_failsLoudlyWhenThePrecompileIsNotActive`, `test_wrongLengthsAreNotValidSignatures` |
 
-Run them with `forge test` in `packages/contracts` (8 Secret Tally tests) and in `vendor/fhish/packages/contracts`.
+Run them with `forge test` in `packages/contracts` (8 Kalpi tests) and in `vendor/fhish/packages/contracts`.
 
 ## On the live chain
 

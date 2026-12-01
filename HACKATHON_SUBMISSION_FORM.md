@@ -2,19 +2,19 @@
 
 | Field | Value |
 |---|---|
-| Name | Secret Tally |
+| Name | Kalpi |
 | Category | Encrypted Apps (team of 1–4) |
-| One line | The fest's own People's Choice vote hides its counts by promise. Secret Tally hides them by math. |
+| One line | The fest's own People's Choice vote hides its counts by promise. Kalpi hides them by math. |
 | Team | Nick (nickthelegend), Manikanta: **Nick** registers both |
 | Repository | Nick supplies the public MIT repository URL for the form. The Fhish submodule points to its public GitHub repository. |
-| Video (≤ 3 min) | [Submission MP4](docs/film/secret-tally.mp4) · [Review](docs/film/REVIEW.md) |
+| Video (≤ 3 min) | [Submission MP4](docs/film/kalpi.mp4) · [Review](docs/film/REVIEW.md) |
 | Cover image | [Illustrated submission cover · 1600 × 900](docs/shots/featured-16x9.png) |
 | Testnet addresses | [0x6e8d7af090a979a0a8fdfccce2b96a5231c795ca](https://explore.qore.network/tx/B2D40B595065B4BE4DA3C516B3D707C301FDFBEC5462D3540B5CDF1F021542A0) · [Diana evidence](docs/proof/diana-e2e.json) |
 | Kits used | `@qorechain/pqc`, `@qorechain/qoreseal`; the pqcVerify and pqcKeyStatus precompiles; Fhish (credited) |
 
 ## Description
 
-The fest's own People's Choice vote hides its counts by promise. Secret Tally hides them by math.
+The fest's own People's Choice vote hides its counts by promise. Kalpi hides them by math.
 
 - Your choice is encrypted in your browser and signed with your QoreChain post-quantum key.
 - The contract adds it to encrypted counts that no key can open early; the organiser's attempt is refused on chain.

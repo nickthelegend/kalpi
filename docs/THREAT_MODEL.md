@@ -1,6 +1,6 @@
-# Secret Tally threat model
+# Kalpi threat model
 
-Secret Tally runs on Fhish, so Fhish's threat model applies in full (`vendor/fhish/docs/THREAT_MODEL.md`): TFHE
+Kalpi runs on Fhish, so Fhish's threat model applies in full (`vendor/fhish/docs/THREAT_MODEL.md`): TFHE
 ciphertexts, ML-DSA-87 attestations checked by pqcVerify, a 2-of-3 decryption committee, settlement with fraud proofs,
 and ML-KEM-1024 sealed user decryption. This page covers what voting adds.
 

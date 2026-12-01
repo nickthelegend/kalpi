@@ -1,6 +1,6 @@
-# Secret Tally 3D art kit
+# Kalpi 3D art kit
 
-Secret Tally uses Seter's design system and art style (projects/mienai, `docs/ART-3D.md` there): single frosted
+Kalpi uses Seter's design system and art style (projects/mienai, `docs/ART-3D.md` there): single frosted
 violet glass objects, one per card, on the porcelain app and on the aubergine night hero.
 
 - **Material:** frosted violet glass with a soft mint inner glow, small porcelain-white satin details, lavender rim light.

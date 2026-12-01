@@ -5,7 +5,7 @@ import fs from "node:fs";
 
 // Dev only: serve /api/relay from the same module Vercel runs, with the relayer keys read from .data (never printed).
 const devRelay = {
-  name: "secret-tally-dev-relay",
+  name: "kalpi-dev-relay",
   apply: "serve",
   configureServer(server) {
     server.middlewares.use("/api/relay", async (req, res) => {

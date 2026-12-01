@@ -1,6 +1,6 @@
-# Secret Tally submission film
+# Kalpi submission film
 
-The film opens on Diana poll 2 with five ballots in and the counts still sealed. The voting desk shows the separate local browser election. Diana voters used the command-line client and the same registered-key protocol. The network label stays visible through every cut. [Watch the captioned film](film/secret-tally.mp4) · [Review](film/REVIEW.md)
+The film opens on Diana poll 2 with five ballots in and the counts still sealed. The voting desk shows the separate local browser election. Diana voters used the command-line client and the same registered-key protocol. The network label stays visible through every cut. [Watch the captioned film](film/kalpi.mp4) · [Review](film/REVIEW.md)
 
 | Start | On screen | Evidence |
 |---|---|---|

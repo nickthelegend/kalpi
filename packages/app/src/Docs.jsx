@@ -97,7 +97,7 @@ export default function Docs() {
   const slug = location.pathname.replace(/^\/docs\/?|\/$/g, "") || "how-it-works";
   const page = pages.find(item => item.slug === slug);
   const next = page && pages[pages.indexOf(page) + 1];
-  document.title = (page?.title ?? "Page not found") + " · Secret Tally";
+  document.title = (page?.title ?? "Page not found") + " · Kalpi";
   return <div className="site">
     <AppBar live={live} docs />
     <div className="wrap book-layout">
@@ -109,7 +109,7 @@ export default function Docs() {
       </aside>
       {page ? <main id="main" className="chapter">
         <header className="chapter-head">
-          <div><p className="kicker">Secret Tally docs</p><h1>{page.title}</h1><p>{page.intro}</p></div>
+          <div><p className="kicker">Kalpi docs</p><h1>{page.title}</h1><p>{page.intro}</p></div>
           <img src={"/art/3d/" + page.art + ".webp"} width="640" height="640" alt="" />
         </header>
         <article className="chapter-body"><page.body />

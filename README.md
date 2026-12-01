@@ -1,12 +1,16 @@
-# Secret Tally
+# Kalpi
 
-**Run a poll with encrypted ballots so voters can choose before anyone sees the running totals.**
+![Kalpi](docs/brand/kalpi-wordmark.webp)
 
-**Live site: <https://secret-tally-qorechain.vercel.app>**: the Diana poll, read from chain as you load it. Seal and sign a test ballot in your browser, **vote in the open judges' poll with your own QoreX wallet**, watch the organiser's peeks get refused live, and decode every threshold count and voter receipt from the oracle's events. [PQC audit notes](docs/AUDIT.md)
+**Kalpi: the ballot box nobody can peek into.** Run a poll with encrypted ballots so voters can choose before anyone sees the running totals.
 
-[Watch the 1:06 submission film](docs/film/secret-tally.mp4) · [See the five-voter Diana election](#live-election-on-diana)
+*Kalpi* (קלפי) is Hebrew for ballot box. The project was called Secret Tally until 2 December 2026; contracts, transcripts and the submission film keep that earlier name where it is part of the recorded evidence.
 
-[![The live Secret Tally site: the lead line on a night hero with the violet glass ballot box, over a live preview of the Diana poll](docs/shots/site-hero-1440.png)](https://secret-tally-qorechain.vercel.app)
+**Live site: <https://kalpi-qorechain.vercel.app>**: the Diana poll, read from chain as you load it. Seal and sign a test ballot in your browser, **vote in the open judges' poll with your own QoreX wallet**, watch the organiser's peeks get refused live, and decode every threshold count and voter receipt from the oracle's events. [PQC audit notes](docs/AUDIT.md)
+
+[Watch the 1:06 submission film](docs/film/kalpi.mp4) · [See the five-voter Diana election](#live-election-on-diana)
+
+[![The live Kalpi site: the lead line on a night hero with the violet glass ballot box, over a live preview of the Diana poll](docs/shots/site-hero-1440.png)](https://kalpi-qorechain.vercel.app)
 
 | Encrypted Apps requirement | What a voter can verify | Evidence |
 |---|---|---|
@@ -28,7 +32,7 @@
 | The riverside stage | 4 | Nodes 0 + 1 | [Block 11,079,201](https://explore.qore.network/tx/391EAD9138E5E6A89D4020FDF1BEDE06BE3576F07913B16DD4CEF2DCA49C239A) |
 | The community garden | 0 | Nodes 0 + 1 | [Block 11,078,984](https://explore.qore.network/tx/61B527DCD25180E98C20718E0A202A98A6A921D1C76B1C60040F0656BDD19387) |
 
-Secret Tally runs at `0x6e8d7af090a979a0a8fdfccce2b96a5231c795ca` on **qorechain-diana, EVM chain 9800**. Select **Testnet** in the explorer. [Contract deployment](https://explore.qore.network/tx/B2D40B595065B4BE4DA3C516B3D707C301FDFBEC5462D3540B5CDF1F021542A0) · [Poll opening](https://explore.qore.network/tx/EBDEA8D69E05BC9033399B96CF8C0BBE015FB306FBA6A0EC7BE4C2317497B5E9) · [Close and request threshold counts](https://explore.qore.network/tx/2A89477750438D75494CFDDD78E53FBD035E23DCC3927117EAA5B557E62E1082)
+Kalpi runs at `0x6e8d7af090a979a0a8fdfccce2b96a5231c795ca` on **qorechain-diana, EVM chain 9800**. Select **Testnet** in the explorer. [Contract deployment](https://explore.qore.network/tx/B2D40B595065B4BE4DA3C516B3D707C301FDFBEC5462D3540B5CDF1F021542A0) · [Poll opening](https://explore.qore.network/tx/EBDEA8D69E05BC9033399B96CF8C0BBE015FB306FBA6A0EC7BE4C2317497B5E9) · [Close and request threshold counts](https://explore.qore.network/tx/2A89477750438D75494CFDDD78E53FBD035E23DCC3927117EAA5B557E62E1082)
 
 | Account | Signing key | Recipient key | EVM scope | QoreSeal binding | Encrypted ballot | Private receipt request |
 |---|---|---|---|---|---|---|
@@ -43,15 +47,15 @@ The private receipt links prove who requested access to each encrypted ballot. T
 
 The Fhish deployer contributed **7.24217 test QOR** including the bank fee. Its balance was **42.573309925 QOR** immediately after funding and **39.43214205 QOR** at verification block 11,079,255. The organiser and voters paid subsequent fees from those allocations. The organiser also sent 0.10 QOR to committee node 0 for the final relay. [Relay gas transfer](https://explore.qore.network/tx/6D9C65E490E6E307A9E688E12D87BA158373FE1A2CABA7DF04C86FF1DBE61D89) Poll 1 had expired empty during a gateway outage. Poll 2 ran against the restored public service. [Funding](https://explore.qore.network/tx/0B25E8C7BDD02DA3C02275A1A7129D82D08C269B4027F22D1EB1825B8E5C5343) · [One-creation window](https://explore.qore.network/tx/6750DDB7119AD5B61C47BAC31ECA79048A1F7FB7BEE92B883E19AFDF79551897) · [Poll 1 opening](https://explore.qore.network/tx/0BA0B60493389A5A40BDBF0187F055AB0D7E9D26D439AE2EDB300FD6137ACD43)
 
-To verify independently, run `node packages/node/src/diana/verify.mjs` with workspace dependencies installed. The [live site](https://secret-tally-qorechain.vercel.app) reads the same election from Diana RPC.
+To verify independently, run `node packages/node/src/diana/verify.mjs` with workspace dependencies installed. The [live site](https://kalpi-qorechain.vercel.app) reads the same election from Diana RPC.
 
 ## The judges' poll: vote with your own QoreX wallet
 
-**Secret Tally v2 runs at [`0x6b1ccb60ddda5d69199f08302e8ae45668432a88`](https://explore.qore.network/address/0x6b1ccb60ddda5d69199f08302e8ae45668432a88) on Diana with poll 1 open until block 11,914,275 (about 15 December 2026, inside the jury's scoring window).** Open the live site, connect QoreX in the *Vote with QoreX* section, pick an option and cast.
+**Kalpi v2 runs at [`0x6b1ccb60ddda5d69199f08302e8ae45668432a88`](https://explore.qore.network/address/0x6b1ccb60ddda5d69199f08302e8ae45668432a88) on Diana with poll 1 open until block 11,914,275 (about 15 December 2026, inside the jury's scoring window).** Open the live site, connect QoreX in the *Vote with QoreX* section, pick an option and cast.
 
 1. The page connects QoreX through the official [`@qorechain/qorex-rainbowkit`](https://www.npmjs.com/package/@qorechain/qorex-rainbowkit) connector and reads your native account's registered ML-DSA-87 key from the `pqcKeyStatus` precompile.
 2. Your choice is encrypted in the tab (TFHE) and attested by the Diana coprocessor to the relayer.
-3. QoreX signs `"Secret Tally ballot 0x<ballotDigest>"` with your registered ML-DSA-87 key (`signArbitrary`, QoreSign's `qorechain-msg-v1` format); the page checks that signature against your registered key before sending anything.
+3. QoreX signs `"Secret Tally ballot 0x<ballotDigest>"` (the v2 contract was deployed before the rename and rebuilds exactly these words) with your registered ML-DSA-87 key (`signArbitrary`, QoreSign's `qorechain-msg-v1` format); the page checks that signature against your registered key before sending anything.
 4. QoreX cannot send EVM transactions yet, so a relayer ([`/api/relay`](packages/app/api/_relay.mjs), a dedicated account with its own registered key and an EVM window scoped to this contract) submits `voteSigned`. Diana checks your key (`pqcKeyStatus`) and signature (`pqcVerify`) itself, so the relayer cannot change, redirect or replay the ballot. One ballot per key.
 
 Message signing (`signArbitrary`) is announced for QoreX but not in every build yet. The page tries it and says so plainly when your build refuses. Proof that the path works, from [`docs/proof/diana-v2.json`](docs/proof/diana-v2.json):
@@ -90,7 +94,7 @@ The hosted relayer only allows the Fhish site's origin, so this site reaches it 
 | Whole page | [home](docs/shots/site-home-1440.png) | [home](docs/shots/site-home-375.png) |
 | Docs | [docs](docs/shots/site-docs-1440.png) | [docs](docs/shots/site-docs-375.png) |
 
-The site uses the design system of Seter, Nick's NEAR build (Urbanist + Space Mono, porcelain app with one night hero, violet accent, brass gold for revealed counts). [Submission film](docs/film/secret-tally.mp4) · [Film review](docs/film/REVIEW.md)
+The site uses the design system of Seter, Nick's NEAR build (Urbanist + Space Mono, porcelain app with one night hero, violet accent, brass gold for revealed counts). [Submission film](docs/film/kalpi.mp4) · [Film review](docs/film/REVIEW.md)
 
 ## Verify the local election in 5 minutes
 
@@ -100,7 +104,7 @@ With the ballot desk running, open the illustrated guides at [How it works](http
 2. Follow the three settlement receipts. Check the signer indices, receipt hashes and final counts of **2 / 2 / 1**. Compare each voter's unsealed choice with the ballot they cast.
 3. On a prepared machine, run `./scripts/local.sh verify` to repeat the election, or `./scripts/local.sh app` to open a fresh ballot desk at <http://localhost:5191>. [Local setup](#run-it) · [Testing](TESTING.md)
 
-![Secret Tally cover showing a folded ballot and a green ballot box](docs/shots/featured-16x9.png)
+![Kalpi cover showing a folded ballot and a green ballot box](docs/shots/featured-16x9.png)
 
 [375 px ballot](docs/shots/ballot-375.png) · [1440 px threshold reveal and voter receipt](docs/shots/reveal-1440.png) · [Film and shot guide](docs/FILM.md)
 

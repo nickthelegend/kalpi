@@ -450,7 +450,7 @@ export default function App() {
           <i className="brandmark" aria-hidden="true">
             Ⅲ
           </i>
-          Secret Tally
+          Kalpi
         </div>
         <div className="mast-right">
           <span className="network">Local devchain</span>
@@ -558,7 +558,7 @@ export default function App() {
       )}
       <footer>
         <span>
-          Secret Tally <i>/</i> Fhish on QoreChain
+          Kalpi <i>/</i> Fhish on QoreChain
         </span>
         <span>
           {stamp

@@ -1,11 +1,11 @@
-# How AI was used to build Secret Tally
+# How AI was used to build Kalpi
 
-The original local version of Secret Tally was built by **Claude Code** (Anthropic, Claude Opus 5.5) working as Nick's coding agent, in the same
+The original local version of Kalpi was built by **Claude Code** (Anthropic, Claude Opus 5.5) working as Nick's coding agent, in the same
 session that built Fhish on QoreChain, right after it.
 
 ## Workflow
 
-1. Nick chose the idea ("Secret Tally", idea #2 in the fest research) and asked for it as a separate entry built on
+1. Nick chose the idea ("Kalpi", idea #2 in the fest research) and asked for it as a separate entry built on
    Fhish, with its own repo, app and docs.
 2. The agent designed the counting rule: one encrypted choice per ballot, with
    `tally_i += select(choice == i, 1, 0)`, so any ballot counts once or not at all. It also designed the ML-DSA-87
@@ -19,7 +19,7 @@ session that built Fhish on QoreChain, right after it.
 
 ## Diana election and film
 
-Codex used Nick’s authorised test-QOR allocation to provision six fresh accounts, deploy Secret Tally, run poll 2 and verify its public receipts. One operator controlled the five test voters. Each account kept its own signing and receipt keys, and the public transcript records only whether each recovered ballot matched. Codex also prepared the HyperFrames edit from actual Playwright recordings of the product and explorer. [Diana transcript](docs/proof/diana-e2e.json) · [Film review](docs/film/REVIEW.md)
+Codex used Nick’s authorised test-QOR allocation to provision six fresh accounts, deploy Kalpi, run poll 2 and verify its public receipts. One operator controlled the five test voters. Each account kept its own signing and receipt keys, and the public transcript records only whether each recovered ballot matched. Codex also prepared the HyperFrames edit from actual Playwright recordings of the product and explorer. [Diana transcript](docs/proof/diana-e2e.json) · [Film review](docs/film/REVIEW.md)
 
 ## Generated work
 

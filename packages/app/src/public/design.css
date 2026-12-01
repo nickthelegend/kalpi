@@ -1,4 +1,4 @@
-/* Secret Tally on the Seter design system (projects/mienai/packages/web/src/style.css): porcelain light surfaces
+/* Kalpi on the Seter design system (projects/mienai/packages/web/src/style.css): porcelain light surfaces
    with one aubergine night hero, violet as a restrained accent, brass gold for revealed results, white pill
    buttons on night, one italic accent word. Urbanist + Space Mono. Frosted violet glass art (docs/ART-3D.md). */
 :root {
@@ -411,3 +411,16 @@ img.obj { display: block; flex: none; object-fit: contain; }
 }
 .wallet-row { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 14px; }
 .wallet-row .btn .live { margin-right: 2px; }
+
+/* reveal-mode toggle and the refused-peeks counter (Seter's seg + facts finish) */
+.mode-row { display: flex; flex-wrap: wrap; align-items: center; gap: 10px 16px; margin-bottom: 16px; }
+.seg { display: inline-flex; gap: 3px; padding: 3px; border-radius: 12px; background: var(--surface-3); }
+.seg button { min-height: 44px; padding: 0 18px; border-radius: 9px; border: 0; background: transparent; color: var(--muted); font-weight: 700; font-size: 14px; }
+.seg button.on { background: var(--surface); color: var(--ink); box-shadow: 0 1px 2px rgba(23, 19, 33, .1); }
+.counter { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin: 4px 4px 0; }
+.counter > div { display: grid; gap: 4px; padding: 14px 16px; border-radius: 14px; background: var(--surface-2); border: 1px solid var(--line); min-width: 0; }
+.counter b { font-size: 34px; line-height: 1; font-weight: 700; }
+.counter small { font-size: 12px; color: var(--muted); line-height: 1.4; }
+img.mark { border-radius: 24%; }
+@media (max-width: 400px) { .counter { grid-template-columns: 1fr; } }
+.dark img.mark { box-shadow: 0 0 0 1px rgba(255, 255, 255, .14); }

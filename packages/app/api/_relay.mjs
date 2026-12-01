@@ -1,4 +1,4 @@
-// The Secret Tally relayer: submits ballots signed in a voter's own QoreX wallet to SecretTally.voteSigned on
+// The Kalpi relayer: submits ballots signed in a voter's own QoreX wallet to SecretTally.voteSigned on
 // qorechain-diana. QoreX signs messages with the account's registered ML-DSA-87 key but cannot send EVM transactions
 // yet, so this account pays the gas. It cannot change, redirect or replay a ballot: the contract checks the voter's
 // registered key (pqcKeyStatus) and wallet signature (pqcVerify) over a message that binds the encrypted input,
