@@ -1,0 +1,134 @@
+{
+  "network": "qorechain-diana",
+  "chainId": 9800,
+  "purpose": "Secret Tally v2: QoreX wallet ballots relayed by voteSigned, judges' poll",
+  "transactions": {
+    "fund.relayer.voter1": {
+      "hash": "69112D2FA2B79FC4681B992A7E3A4783438A73AB0BB429E6336CC914D12C9179",
+      "block": 11084255,
+      "gasUsed": "200999",
+      "feeUqor": "22607",
+      "explorer": "https://explore.qore.network/tx/69112D2FA2B79FC4681B992A7E3A4783438A73AB0BB429E6336CC914D12C9179"
+    },
+    "fund.relayer.voter2": {
+      "hash": "23977F112B4BA9FC2E142F7CC12158884A4CA392461CE713D25D34558A97659D",
+      "block": 11084258,
+      "gasUsed": "187307",
+      "feeUqor": "21109",
+      "explorer": "https://explore.qore.network/tx/23977F112B4BA9FC2E142F7CC12158884A4CA392461CE713D25D34558A97659D"
+    },
+    "fund.relayer.voter3": {
+      "hash": "4DA1515FEB2512E6FAEF594FCA447F7BAAD9BB8952E1A64039B3CF6A0D1F32D4",
+      "block": 11084260,
+      "gasUsed": "187349",
+      "feeUqor": "21103",
+      "explorer": "https://explore.qore.network/tx/4DA1515FEB2512E6FAEF594FCA447F7BAAD9BB8952E1A64039B3CF6A0D1F32D4"
+    },
+    "fund.relayer.voter4": {
+      "hash": "438941C242C14C8782151C1E129FA298D386E17E126040887F99C39B5857E20F",
+      "block": 11084262,
+      "gasUsed": "187382",
+      "feeUqor": "21101",
+      "explorer": "https://explore.qore.network/tx/438941C242C14C8782151C1E129FA298D386E17E126040887F99C39B5857E20F"
+    },
+    "relayer.registerMLDSA": {
+      "hash": "DE569D5DF7DAA5D20689DB238BF4F76530D3B118268FCCE104A0AACCBAAC799C",
+      "block": 11084264,
+      "gasUsed": "299353",
+      "feeUqor": "33429",
+      "explorer": "https://explore.qore.network/tx/DE569D5DF7DAA5D20689DB238BF4F76530D3B118268FCCE104A0AACCBAAC799C"
+    },
+    "organiser.creationWindow.v2": {
+      "hash": "EA9AE6589B6179C1468C9664C885D9E7514FC233D9724888C9B9B9623948E83A",
+      "block": 11084267,
+      "gasUsed": "187227",
+      "feeUqor": "21095",
+      "explorer": "https://explore.qore.network/tx/EA9AE6589B6179C1468C9664C885D9E7514FC233D9724888C9B9B9623948E83A"
+    },
+    "deploy.v2": {
+      "hash": "0x5cced837c0906430f6bfd0ee50d64a04ed24ed48aedb5e356e12ae93f8d890a3",
+      "nativeHash": "22B30034FA8A5865DCB919C0C1232C6C666170872623017851EFE3B1FFB56D17",
+      "block": 11084270,
+      "gasUsed": "1896327",
+      "feeQor": "0.2133367875",
+      "explorer": "https://explore.qore.network/tx/22B30034FA8A5865DCB919C0C1232C6C666170872623017851EFE3B1FFB56D17",
+      "contractAddress": "0x6b1ccb60ddda5d69199f08302e8ae45668432a88"
+    },
+    "organiser.scope.v2": {
+      "hash": "2075CB87339ACE8BB1A5341615F31E3412A79A6CC66B23572B215136AC30BBA6",
+      "block": 11084272,
+      "gasUsed": "189627",
+      "feeUqor": "21359",
+      "explorer": "https://explore.qore.network/tx/2075CB87339ACE8BB1A5341615F31E3412A79A6CC66B23572B215136AC30BBA6"
+    },
+    "createElection.v2": {
+      "hash": "0x304d4e9dc1062f9297d2882c51698b5e3b1cb54bb486d1f0b3b0bd503c7dd3bc",
+      "nativeHash": "4EA434D82CD3CB957B4B0BFE36FB1B9D0EADD69AC741D5506AD746E9886AD0D0",
+      "block": 11084275,
+      "gasUsed": "1030568",
+      "feeQor": "0.1159389",
+      "explorer": "https://explore.qore.network/tx/4EA434D82CD3CB957B4B0BFE36FB1B9D0EADD69AC741D5506AD746E9886AD0D0"
+    },
+    "relayer.window.first": {
+      "hash": "0A0E8846E328B3A1DF11C26B090763821657EB9BE759816291B0007825B18D89",
+      "block": 11084277,
+      "gasUsed": "189707",
+      "feeUqor": "21373",
+      "explorer": "https://explore.qore.network/tx/0A0E8846E328B3A1DF11C26B090763821657EB9BE759816291B0007825B18D89"
+    },
+    "walletBallot.voter5": {
+      "hash": "0x49251138db902cd1ef25c63791209635b04db76c1329ed5afaf528f65dcae44e",
+      "block": 11084341,
+      "gasUsed": "1362696",
+      "feeQor": "0.1533033",
+      "ballots": 1,
+      "windowTx": null,
+      "voter": "0x994234837b86F17155BF3de38e394C577dCFF0Be",
+      "nullifier": "0xf8fa461a98089e70b5b705e76a264d209bf4d7787c5855403279e8d07b7b53aa",
+      "ciphertextBytes": 16883,
+      "encryptMs": 179,
+      "signedText": "Secret Tally ballot 0x9b4c56c52c8d79541b540a265a19f42b82f504aa3436be4c2f26525a346d7e84"
+    }
+  },
+  "accounts": {
+    "organiser": "0xB0b16D97D7b930711D23F6fA2D9A03e44CbC0343",
+    "relayer": {
+      "hex": "0x3cE6f34e0380Ff2E9B867BBFcd5B7e7ACa4Ad3a5",
+      "native": "qor18nn0xnsrsrljaxux0wlu6km70t9y45a9uhf7d2"
+    }
+  },
+  "tally": "0x6b1ccb60ddda5d69199f08302e8ae45668432a88",
+  "runtimeCodeHash": "0xc3d4bee9ea566d78619cba3f94c53f61b8ed9304d75b41d129fba0690c7330e4",
+  "creationBytecodeHash": "0xd36ba83433bf32354a0ed207b0ac182821959b77c34d99ab95bfb713da8c11eb",
+  "constructorArguments": [
+    "0x837f8277c539211ab45316381c61dc2f372a4b76",
+    "0x02e87d3209d935260d02701a1f1809ae9c0dfae5"
+  ],
+  "poll": {
+    "id": "1",
+    "title": "Which post-quantum guarantee should every QoreChain dApp ship first?",
+    "labels": [
+      "Counts nobody can read early (FHE)",
+      "ML-DSA-87 signatures on every action",
+      "Receipts only the user can open (ML-KEM)"
+    ],
+    "closesAt": 11914275,
+    "create": {
+      "hash": "0x304d4e9dc1062f9297d2882c51698b5e3b1cb54bb486d1f0b3b0bd503c7dd3bc",
+      "nativeHash": "4EA434D82CD3CB957B4B0BFE36FB1B9D0EADD69AC741D5506AD746E9886AD0D0",
+      "block": 11084275,
+      "gasUsed": "1030568",
+      "feeQor": "0.1159389",
+      "explorer": "https://explore.qore.network/tx/4EA434D82CD3CB957B4B0BFE36FB1B9D0EADD69AC741D5506AD746E9886AD0D0"
+    }
+  },
+  "relayerWindow": {
+    "expiryBlock": 11101557,
+    "maxTxs": 60,
+    "maxValueUqor": "2000000"
+  },
+  "balances": {
+    "organiser": "1.12720825",
+    "relayer": "2.145198"
+  }
+}
