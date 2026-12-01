@@ -38,6 +38,100 @@ contract SecretTallyTest is FhishBase {
         id = tally.createElection("Which upgrade first?", l, 20);
     }
 
+    /// A ballot signed the way a QoreX wallet signs a message (QoreSign's message bytes, real ML-DSA-87 over FFI).
+    function _walletSign(uint256 seed, uint256 id, bytes32 h, address voter) internal returns (bytes memory) {
+        string[] memory cmd = new string[](6);
+        cmd[0] = "node";
+        cmd[1] = "test/ffi/pqc.mjs";
+        cmd[2] = "qorex";
+        cmd[3] = vm.toString(bytes32(seed));
+        cmd[4] = tally.nativeChainId();
+        cmd[5] = string(abi.encodePacked("Secret Tally ballot ", vm.toString(tally.ballotDigest(id, h, voter))));
+        return abi.decode(vm.ffi(cmd), (bytes));
+    }
+
+    function test_aQorexWalletSignedBallotIsRelayedAndCounted() public {
+        uint256 id = _election();
+        (address v, uint256 seed) = _voter(3);
+        address relayer = makeAddr("relayer");
+        // the input is attested to the relayer, who submits; the voter's wallet signs the ballot that names that input
+        (bytes32 h, bytes memory proof) = _input(address(tally), relayer, keccak256("wallet ballot"), 5);
+        bytes memory sig = _walletSign(seed, id, h, v);
+        assertEq(
+            tally.walletBallotMessage(id, h, v),
+            abi.encodePacked("qorechain-msg-v1|qorechain-local|Secret Tally ballot ", vm.toString(tally.ballotDigest(id, h, v)))
+        );
+        bytes memory pk = Pqc.pk(seed);
+        vm.prank(relayer);
+        tally.voteSigned(id, v, externalEuint64.wrap(h), proof, pk, sig);
+        assertEq(tally.election(id).ballots, 1);
+        assertTrue(tally.voted(id, keccak256(pk)));
+        bytes32 ballot = tally.ballotOf(id, v);
+        assertTrue(executor.isAllowed(ballot, v)); // the voter, not the relayer, may open the receipt
+        assertFalse(executor.isAllowed(ballot, relayer));
+
+        // the same wallet key cannot vote again, through either path
+        (bytes32 h2, bytes memory proof2) = _input(address(tally), relayer, keccak256("again"), 5);
+        bytes memory sig2 = _walletSign(seed, id, h2, v);
+        vm.prank(relayer);
+        vm.expectRevert(abi.encodeWithSelector(SecretTally.AlreadyVoted.selector, id, keccak256(pk)));
+        tally.voteSigned(id, v, externalEuint64.wrap(h2), proof2, pk, sig2);
+    }
+
+    function test_aRelayerCannotAlterOrRedirectAWalletBallot() public {
+        uint256 id = _election();
+        (address v, uint256 seed) = _voter(4);
+        (address w, ) = _voter(5);
+        address relayer = makeAddr("relayer");
+        bytes memory pk = Pqc.pk(seed);
+        (bytes32 h, bytes memory proof) = _input(address(tally), relayer, keccak256("signed choice"), 5);
+        bytes memory sig = _walletSign(seed, id, h, v);
+
+        // another encrypted choice under the same signature
+        (bytes32 hOther, bytes memory proofOther) = _input(address(tally), relayer, keccak256("swapped choice"), 5);
+        vm.prank(relayer);
+        vm.expectRevert(SecretTally.BadBallotSignature.selector);
+        tally.voteSigned(id, v, externalEuint64.wrap(hOther), proofOther, pk, sig);
+
+        // credited to someone else: their registered key is not this one
+        vm.prank(relayer);
+        vm.expectRevert(abi.encodeWithSelector(SecretTally.NotYourChainKey.selector, w));
+        tally.voteSigned(id, w, externalEuint64.wrap(h), proof, pk, sig);
+
+        // the raw-digest signature used by vote() is not a wallet message signature
+        bytes memory rawSig = Pqc.sign(seed, tally.ballotDigest(id, h, v));
+        vm.prank(relayer);
+        vm.expectRevert(SecretTally.BadBallotSignature.selector);
+        tally.voteSigned(id, v, externalEuint64.wrap(h), proof, pk, rawSig);
+
+        // a second relayer replaying the signed ballot: the input is attested to the first relayer only
+        address thief = makeAddr("thief");
+        vm.prank(thief);
+        vm.expectRevert();
+        tally.voteSigned(id, v, externalEuint64.wrap(h), proof, pk, sig);
+
+        // a ballot for another poll
+        uint256 other = _election();
+        vm.prank(relayer);
+        vm.expectRevert(SecretTally.BadBallotSignature.selector);
+        tally.voteSigned(other, v, externalEuint64.wrap(h), proof, pk, sig);
+
+        // the honest submission still works
+        vm.prank(relayer);
+        tally.voteSigned(id, v, externalEuint64.wrap(h), proof, pk, sig);
+        assertEq(tally.election(id).ballots, 1);
+
+        // after the deadline even a valid wallet ballot is refused
+        (address late, uint256 lateSeed) = _voter(6);
+        (bytes32 h3, bytes memory proof3) = _input(address(tally), relayer, keccak256("late"), 5);
+        bytes memory lateSig = _walletSign(lateSeed, id, h3, late);
+        bytes memory latePk = Pqc.pk(lateSeed);
+        vm.roll(block.number + 20);
+        vm.prank(relayer);
+        vm.expectRevert(abi.encodeWithSelector(SecretTally.VotingClosed.selector, id));
+        tally.voteSigned(id, late, externalEuint64.wrap(h3), proof3, latePk, lateSig);
+    }
+
     function test_runningCountsAreUnreadableThenTheCommitteeRevealsTheResult() public {
         uint256 id = _election();
         for (uint256 i = 0; i < 5; i++) {

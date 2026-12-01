@@ -10,5 +10,8 @@
   },
   "dependencies": {
     "@qorechain/pqc": "0.2.3"
+  },
+  "devDependencies": {
+    "@qorechain/qoresign": "0.2.0"
   }
 }

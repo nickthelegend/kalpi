@@ -13,7 +13,8 @@ import {PQC} from "fhish/lib/PQC.sol";
 ///   select(choice == i, 1, 0) to that option's encrypted tally, so a ballot always counts once or (out of range)
 ///   not at all, and nobody learns which.
 /// * One ballot per ML-DSA-87 key: the sender's registered post-quantum key (pqcKeyStatus, with proven possession) must
-///   sign the ballot (pqcVerify), and the key's hash is the nullifier.
+///   sign the ballot (pqcVerify), and the key's hash is the nullifier. The signature comes from the voter's own
+///   transaction (vote) or from their QoreX wallet's message signature, relayed by anyone (voteSigned).
 /// * The tallies are allowed to this contract only, so nobody can decrypt them while voting is open. At close, the
 ///   Fhish committee threshold-decrypts each count (2 of 3 nodes, ML-DSA-87 signed, settlement-proven) and the result
 ///   is written here.
@@ -98,17 +99,61 @@ contract SecretTally is FhishApp {
         bytes calldata mldsaPublicKey,
         bytes calldata ballotSignature
     ) external {
-        Election storage e = _elections[id];
-        if (e.organiser == address(0)) revert UnknownElection(id);
-        if (block.number >= e.closesAt) revert VotingClosed(id);
-        // one ballot per registered ML-DSA-87 key, signed by it
-        (bool registered, uint8 alg, bytes memory pk, bool proven) = PQC.keyStatus(msg.sender);
-        if (!registered || alg != 1 || !proven || keccak256(pk) != keccak256(mldsaPublicKey)) revert NotYourChainKey(msg.sender);
-        bytes32 nullifier = keccak256(mldsaPublicKey);
-        if (voted[id][nullifier]) revert AlreadyVoted(id, nullifier);
+        _checkVoter(id, msg.sender, mldsaPublicKey);
         if (!PQC.verifyDigest(mldsaPublicKey, ballotSignature, ballotDigest(id, externalEuint64.unwrap(choice), msg.sender))) {
             revert BadBallotSignature();
         }
+        _cast(id, msg.sender, choice, inputProof, mldsaPublicKey);
+    }
+
+    /// The exact bytes a QoreX wallet's ML-DSA-87 key signs for this ballot with signArbitrary:
+    /// QoreSign's message domain "qorechain-msg-v1|" + native chain id + "|" + the text the wallet shows,
+    /// "Secret Tally ballot 0x<ballotDigest>". The digest binds chain, contract, poll, encrypted input and voter.
+    function walletBallotMessage(uint256 id, bytes32 inputHandle, address voter) public view returns (bytes memory) {
+        return abi.encodePacked("qorechain-msg-v1|", nativeChainId(), "|", "Secret Tally ballot ", _hex(ballotDigest(id, inputHandle, voter)));
+    }
+
+    /// QoreChain's native chain id for the QoreSign message domain, from the EVM chain id.
+    function nativeChainId() public view returns (string memory) {
+        if (block.chainid == 9800) return "qorechain-diana";
+        if (block.chainid == 9801) return "qorechain-vladi";
+        return "qorechain-local";
+    }
+
+    /// A ballot signed in the voter's own QoreX wallet and submitted by anyone. QoreX signs messages with the account's
+    /// registered ML-DSA-87 key but cannot send EVM transactions yet, so a relayer pays for this call. The voter's key
+    /// (pqcKeyStatus) and signature (pqcVerify over walletBallotMessage) are checked exactly as in vote(); the encrypted
+    /// input is attested to the relayer (msg.sender), and the signature binds that exact input handle, so a relayer can
+    /// neither change the choice nor replay the ballot for another voter, poll or chain.
+    function voteSigned(
+        uint256 id,
+        address voter,
+        externalEuint64 choice,
+        bytes calldata inputProof,
+        bytes calldata mldsaPublicKey,
+        bytes calldata walletSignature
+    ) external {
+        _checkVoter(id, voter, mldsaPublicKey);
+        if (!PQC.verify(mldsaPublicKey, walletSignature, walletBallotMessage(id, externalEuint64.unwrap(choice), voter))) {
+            revert BadBallotSignature();
+        }
+        _cast(id, voter, choice, inputProof, mldsaPublicKey);
+    }
+
+    /// One ballot per registered ML-DSA-87 key: the voter's registered, possession-proven key must be the one presented.
+    function _checkVoter(uint256 id, address voter, bytes calldata mldsaPublicKey) internal view {
+        Election storage e = _elections[id];
+        if (e.organiser == address(0)) revert UnknownElection(id);
+        if (block.number >= e.closesAt) revert VotingClosed(id);
+        (bool registered, uint8 alg, bytes memory pk, bool proven) = PQC.keyStatus(voter);
+        if (!registered || alg != 1 || !proven || keccak256(pk) != keccak256(mldsaPublicKey)) revert NotYourChainKey(voter);
+        bytes32 nullifier = keccak256(mldsaPublicKey);
+        if (voted[id][nullifier]) revert AlreadyVoted(id, nullifier);
+    }
+
+    function _cast(uint256 id, address voter, externalEuint64 choice, bytes calldata inputProof, bytes calldata mldsaPublicKey) internal {
+        Election storage e = _elections[id];
+        bytes32 nullifier = keccak256(mldsaPublicKey);
         voted[id][nullifier] = true;
 
         euint64 c = FHE.fromExternal(choice, inputProof);
@@ -121,10 +166,21 @@ contract SecretTally is FhishApp {
             FHE.allowThis(next);
             t[i] = FHE.toBytes32(next);
         }
-        FHE.allow(c, msg.sender); // the voter's receipt: only they may decrypt their own ballot
-        ballotOf[id][msg.sender] = FHE.toBytes32(c);
+        FHE.allow(c, voter); // the voter's receipt: only they may decrypt their own ballot
+        ballotOf[id][voter] = FHE.toBytes32(c);
         e.ballots++;
-        emit BallotCast(id, msg.sender, nullifier, FHE.toBytes32(c));
+        emit BallotCast(id, voter, nullifier, FHE.toBytes32(c));
+    }
+
+    function _hex(bytes32 b) internal pure returns (bytes memory s) {
+        bytes16 digits = "0123456789abcdef";
+        s = new bytes(66);
+        s[0] = "0";
+        s[1] = "x";
+        for (uint256 i = 0; i < 32; i++) {
+            s[2 + 2 * i] = digits[uint8(b[i]) >> 4];
+            s[3 + 2 * i] = digits[uint8(b[i]) & 0x0f];
+        }
     }
 
     /// Anyone may close once voting has ended; this asks the committee to decrypt each count.

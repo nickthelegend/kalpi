@@ -2,8 +2,12 @@
 //   pk <seedHex>                -> abi.encode(bytes publicKey)
 //   sign <seedHex> <digestHex>  -> abi.encode(bytes signature) over the 32 digest bytes
 //   verify <pk> <sig> <msg>     -> abi.encode(bool)
+//   qorex <seedHex> <chainId> <text>
+//                               -> abi.encode(bytes signature) over QoreSign's message bytes
+//                                  ("qorechain-msg-v1|" + chainId + "|" + text), as a QoreX wallet's signArbitrary signs
 // Seeds are test-only (32 bytes from a uint256); keys never leave the test process.
 import { mldsa87 } from "@qorechain/pqc";
+import { messagePqSignBytes } from "@qorechain/qoresign";
 const [, , cmd, ...a] = process.argv;
 const bytes = (h) => Uint8Array.from(Buffer.from(h.replace(/^0x/, ""), "hex"));
 const hex = (u) => Buffer.from(u).toString("hex");
@@ -13,4 +17,5 @@ const keys = (seedHex) => mldsa87.keygen(bytes(seedHex.replace(/^0x/, "").padSta
 if (cmd === "pk") process.stdout.write(encBytes(keys(a[0]).publicKey));
 else if (cmd === "sign") process.stdout.write(encBytes(mldsa87.sign(keys(a[0]).secretKey, bytes(a[1]))));
 else if (cmd === "verify") process.stdout.write("0x" + word(mldsa87.verify(bytes(a[0]), bytes(a[2]), bytes(a[1])) ? 1 : 0));
-else { console.error("usage: pk|sign|verify"); process.exit(2); }
+else if (cmd === "qorex") process.stdout.write(encBytes(mldsa87.sign(keys(a[0]).secretKey, messagePqSignBytes(a[1], a[2]))));
+else { console.error("usage: pk|sign|verify|qorex"); process.exit(2); }
