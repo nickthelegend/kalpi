@@ -26,6 +26,7 @@ const rest = async (path) => {
 const abi = parseAbi([
   "function fhishExecutor() view returns (address)",
   "function oracle() view returns (address)",
+  "function election(uint256) view returns ((address organiser,string title,uint8 options,uint64 closesAt,uint64 ballots,bool closed,uint8 pending,bool finalised))",
   "function results(uint256) view returns (uint64[])",
   "function tallies(uint256) view returns (bytes32[])",
   "function ballotOf(uint256,address) view returns (bytes32)",
@@ -95,6 +96,9 @@ for (const check of [
 ].filter(Boolean)) {
   const block = BigInt(check.privateRequest.block);
   try {
+    const election = await read(d.tally, "election", [id], block);
+    assert(!election.closed && !election.finalised);
+    assert.equal(election.ballots, check === proof.election.sealed ? 5n : 0n);
     assert.deepEqual(await read(d.tally, "results", [id], block), []);
     assert.equal(
       (await read(d.tally, "tallies", [id], block))[0],
@@ -138,12 +142,17 @@ const logs = await rpc.getContractEvents({
 });
 console.log("On-chain ballots", logs.length);
 if (proof.status === "pass") {
+  const election = await read(d.tally, "election", [id]);
+  assert(election.closed && election.finalised && election.pending === 0);
+  assert.equal(election.ballots, 5n);
   assert.equal(logs.length, 5);
   assert.equal(new Set(logs.map((l) => l.args.nullifier)).size, 5);
   for (const [role, vote] of Object.entries(proof.ballots)) {
     const log = logs.find((l) => l.transactionHash === vote.transaction.hash);
     assert.equal(log.args.voter.toLowerCase(), vote.address.toLowerCase());
+    assert.equal(log.args.nullifier, proof.accounts[role].mlDsa87KeyHash);
     const opened = proof.receipts[role];
+    assert.equal(log.args.ballot, opened.handle);
     assert.equal(
       await read(d.tally, "ballotOf", [id, vote.address]),
       opened.handle,
@@ -177,6 +186,7 @@ if (proof.status === "pass") {
     toBlock: "latest",
   });
   assert.equal(counted.length, proof.counts.length);
+  assert.equal(new Set(counted.map((l) => l.args.option)).size, election.options);
   for (const l of counted) {
     const c = proof.counts.find((c) => c.option === l.args.option);
     assert.equal(c.votes, Number(l.args.votes));

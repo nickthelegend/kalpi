@@ -1,7 +1,7 @@
 {
   "network": "qorechain-diana",
   "chainId": 9800,
-  "status": "open",
+  "status": "pass",
   "accounts": {
     "organiser": {
       "hex": "0xB0b16D97D7b930711D23F6fA2D9A03e44CbC0343",
@@ -335,6 +335,85 @@
       "gasUsed": "1356522",
       "feeQor": "0.152608725",
       "explorer": "https://explore.qore.network/tx/FDA61438FFE0A908C370BCEC77B0E6897FBDC19DB1623FF2F2DEA0F7A87038DB"
+    },
+    "close": {
+      "hash": "0xb9c9cac986875d17a5392400232cb60657341b512bf36a96e6c4b7493f362211",
+      "nativeHash": "2A89477750438D75494CFDDD78E53FBD035E23DCC3927117EAA5B557E62E1082",
+      "block": 11078969,
+      "gasUsed": "429563",
+      "feeQor": "0.0483258375",
+      "explorer": "https://explore.qore.network/tx/2A89477750438D75494CFDDD78E53FBD035E23DCC3927117EAA5B557E62E1082"
+    },
+    "voter1.receipt": {
+      "hash": "0x55e4effdb8d872c9ed135a32c7667ee16e82011d689e4eab2097da1f266a8838",
+      "nativeHash": "F23921AA33E9AD05C31BF999BBC0CB0541662D078720DE1BBD4F423832F5CAA9",
+      "block": 11079209,
+      "gasUsed": "62548",
+      "feeQor": "0.00703665",
+      "explorer": "https://explore.qore.network/tx/F23921AA33E9AD05C31BF999BBC0CB0541662D078720DE1BBD4F423832F5CAA9"
+    },
+    "voter2.receipt": {
+      "hash": "0xafd7fade4663a6cf4cb8fb01f34e8e4fec19b3debcd7a797b8ea5c0f76022541",
+      "nativeHash": "9F24DB92779A557BF85AA18F6CA6C87FBC17193A6ACBDB1903E2BB39DB597642",
+      "block": 11079221,
+      "gasUsed": "62548",
+      "feeQor": "0.00703665",
+      "explorer": "https://explore.qore.network/tx/9F24DB92779A557BF85AA18F6CA6C87FBC17193A6ACBDB1903E2BB39DB597642"
+    },
+    "voter3.receipt": {
+      "hash": "0x66f3a3f46d54f1f4f8aa84a84f318f027fe26b4c9350dd17f77e5ace6b709a15",
+      "nativeHash": "F2FC05BA9D6DF4F03A84C5C2860A59C68DD1985205033CEB0F4C14402FDA7FF6",
+      "block": 11079228,
+      "gasUsed": "62548",
+      "feeQor": "0.00703665",
+      "explorer": "https://explore.qore.network/tx/F2FC05BA9D6DF4F03A84C5C2860A59C68DD1985205033CEB0F4C14402FDA7FF6"
+    },
+    "voter4.receipt": {
+      "hash": "0x29f5b45838aa16d6c3d22ce9fb63eb2e80400e95f511ef9db8bf6573b647dcdd",
+      "nativeHash": "7FCD7386C41A4F47A75A183FA62737D891A4A4AB9CC4B19891EF5AA7C75C80C9",
+      "block": 11079236,
+      "gasUsed": "62548",
+      "feeQor": "0.00703665",
+      "explorer": "https://explore.qore.network/tx/7FCD7386C41A4F47A75A183FA62737D891A4A4AB9CC4B19891EF5AA7C75C80C9"
+    },
+    "voter5.receipt": {
+      "hash": "0x479776506fd23bfc9405aceacda734667f36c2e83f00466a519fe600a813cc9a",
+      "nativeHash": "91B01AFC1019A87D69F005B72A992F9180DFFA0BAEB71CDB6CA640E5893AAB8B",
+      "block": 11079244,
+      "gasUsed": "62536",
+      "feeQor": "0.0070353",
+      "explorer": "https://explore.qore.network/tx/91B01AFC1019A87D69F005B72A992F9180DFFA0BAEB71CDB6CA640E5893AAB8B"
+    },
+    "organiser.committeeRelayGas": {
+      "hash": "6D9C65E490E6E307A9E688E12D87BA158373FE1A2CABA7DF04C86FF1DBE61D89",
+      "block": 11079195,
+      "gasUsed": "187343",
+      "feeUqor": "21108",
+      "explorer": "https://explore.qore.network/tx/6D9C65E490E6E307A9E688E12D87BA158373FE1A2CABA7DF04C86FF1DBE61D89"
+    },
+    "oracle.count0": {
+      "hash": "0xd895d7a82a1af42db66968b23f6b1f357e819d00e097e8d54e8c428a61e22931",
+      "nativeHash": "0F135DB96DC463CCC8E2077243E1A5226207512B9E82F9B17CD532B1FCC685D2",
+      "block": 11078982,
+      "gasUsed": "1500000",
+      "feeQor": "0.16875",
+      "explorer": "https://explore.qore.network/tx/0F135DB96DC463CCC8E2077243E1A5226207512B9E82F9B17CD532B1FCC685D2"
+    },
+    "oracle.count2": {
+      "hash": "0x8088d0a7d4fe0e62fcdc3568e49082f062c8fea2dd9656dcf8ea49cf7fba0e57",
+      "nativeHash": "61B527DCD25180E98C20718E0A202A98A6A921D1C76B1C60040F0656BDD19387",
+      "block": 11078984,
+      "gasUsed": "1500000",
+      "feeQor": "0.16875",
+      "explorer": "https://explore.qore.network/tx/61B527DCD25180E98C20718E0A202A98A6A921D1C76B1C60040F0656BDD19387"
+    },
+    "oracle.count1": {
+      "hash": "0xdfb89a62027553eab9950940ad53cfa98fc2dfe405a22cddd13d61fdca4859f8",
+      "nativeHash": "391EAD9138E5E6A89D4020FDF1BEDE06BE3576F07913B16DD4CEF2DCA49C239A",
+      "block": 11079201,
+      "gasUsed": "1500000",
+      "feeQor": "0.16875",
+      "explorer": "https://explore.qore.network/tx/391EAD9138E5E6A89D4020FDF1BEDE06BE3576F07913B16DD4CEF2DCA49C239A"
     }
   },
   "budget": {
@@ -351,7 +430,18 @@
       "voter4": "1000000",
       "voter5": "1000000"
     },
-    "balanceAfterFundingQor": "42.573309925"
+    "balanceAfterFundingQor": "42.573309925",
+    "sponsorDebitQor": "7.24217",
+    "verifiedBalanceQor": "39.43214205",
+    "committeeRelayGas": {
+      "recipient": "0x24658EE3521371945B11B8eFa8e49e1D9bC49736",
+      "amountQor": "0.10",
+      "beforeQor": "0.3510938875",
+      "request": "18",
+      "from": "0xB0b16D97D7b930711D23F6fA2D9A03e44CbC0343",
+      "explorer": "https://explore.qore.network/tx/6D9C65E490E6E307A9E688E12D87BA158373FE1A2CABA7DF04C86FF1DBE61D89",
+      "feeUqor": "21108"
+    }
   },
   "preparedInputs": {
     "voter1": {
@@ -379,11 +469,6 @@
       "encryptMs": 2,
       "sha256": "3d040df6728139679790065a2568a7d0861fb189d10a7a2ff605cdedf9813203"
     }
-  },
-  "relayerCheck": {
-    "gateway": "https://fhish-api.201-18-198-162.sslip.io",
-    "checkedAt": "2026-12-01T08:00:57.490Z",
-    "httpStatus": 503
   },
   "priorPolls": [
     {
@@ -425,7 +510,12 @@
         "feeQor": "0.0982528875",
         "explorer": "https://explore.qore.network/tx/0BA0B60493389A5A40BDBF0187F055AB0D7E9D26D439AE2EDB300FD6137ACD43"
       },
-      "ballotsCast": 0
+      "ballotsCast": 0,
+      "gatewayDuringVoting": {
+        "gateway": "https://fhish-api.201-18-198-162.sslip.io",
+        "checkedAt": "2026-12-01T08:00:57.490Z",
+        "httpStatus": 503
+      }
     }
   ],
   "election": {
@@ -466,7 +556,11 @@
         "block": 11078686,
         "revert": "NotPubliclyDecryptable"
       }
-    }
+    },
+    "verifiedBlock": 11079255,
+    "ballots": 5,
+    "closed": true,
+    "finalised": true
   },
   "ballots": {
     "voter1": {
@@ -539,5 +633,182 @@
         "explorer": "https://explore.qore.network/tx/FDA61438FFE0A908C370BCEC77B0E6897FBDC19DB1623FF2F2DEA0F7A87038DB"
       }
     }
-  }
+  },
+  "counts": [
+    {
+      "option": 0,
+      "votes": 1,
+      "signers": [
+        0,
+        2
+      ],
+      "receiptHash": "0x8260a1e188bce94b7aad3df35818253fd2043f098d8e89933c8a608da8538508",
+      "request": "17",
+      "transaction": {
+        "hash": "0xd895d7a82a1af42db66968b23f6b1f357e819d00e097e8d54e8c428a61e22931",
+        "nativeHash": "0F135DB96DC463CCC8E2077243E1A5226207512B9E82F9B17CD532B1FCC685D2",
+        "block": 11078982,
+        "gasUsed": "1500000",
+        "feeQor": "0.16875",
+        "explorer": "https://explore.qore.network/tx/0F135DB96DC463CCC8E2077243E1A5226207512B9E82F9B17CD532B1FCC685D2"
+      }
+    },
+    {
+      "option": 2,
+      "votes": 0,
+      "signers": [
+        0,
+        1
+      ],
+      "receiptHash": "0xa222b93a9b815351a6600a399ecdb96f04a22722f17e9a5033617a772b18c332",
+      "request": "19",
+      "transaction": {
+        "hash": "0x8088d0a7d4fe0e62fcdc3568e49082f062c8fea2dd9656dcf8ea49cf7fba0e57",
+        "nativeHash": "61B527DCD25180E98C20718E0A202A98A6A921D1C76B1C60040F0656BDD19387",
+        "block": 11078984,
+        "gasUsed": "1500000",
+        "feeQor": "0.16875",
+        "explorer": "https://explore.qore.network/tx/61B527DCD25180E98C20718E0A202A98A6A921D1C76B1C60040F0656BDD19387"
+      }
+    },
+    {
+      "option": 1,
+      "votes": 4,
+      "signers": [
+        0,
+        1
+      ],
+      "receiptHash": "0xf50bef8d33bb80be9a1608edfa5e2f7272048cbfed4b7060705d60a613e6bbbe",
+      "request": "18",
+      "transaction": {
+        "hash": "0xdfb89a62027553eab9950940ad53cfa98fc2dfe405a22cddd13d61fdca4859f8",
+        "nativeHash": "391EAD9138E5E6A89D4020FDF1BEDE06BE3576F07913B16DD4CEF2DCA49C239A",
+        "block": 11079201,
+        "gasUsed": "1500000",
+        "feeQor": "0.16875",
+        "explorer": "https://explore.qore.network/tx/391EAD9138E5E6A89D4020FDF1BEDE06BE3576F07913B16DD4CEF2DCA49C239A"
+      }
+    }
+  ],
+  "results": [
+    1,
+    4,
+    0
+  ],
+  "receipts": {
+    "voter1": {
+      "voter": "0x288f3bF6153bd6F936bC497B14a6CF29c7e1f4c0",
+      "request": "42",
+      "handle": "0x23aa87eb5dac3d39046fac241baa16fb99a535aa8a6bca1879fc273450150501",
+      "verifiedNodes": [
+        0,
+        1
+      ],
+      "matched": true,
+      "transaction": {
+        "hash": "0x55e4effdb8d872c9ed135a32c7667ee16e82011d689e4eab2097da1f266a8838",
+        "nativeHash": "F23921AA33E9AD05C31BF999BBC0CB0541662D078720DE1BBD4F423832F5CAA9",
+        "block": 11079209,
+        "gasUsed": "62548",
+        "feeQor": "0.00703665",
+        "explorer": "https://explore.qore.network/tx/F23921AA33E9AD05C31BF999BBC0CB0541662D078720DE1BBD4F423832F5CAA9"
+      }
+    },
+    "voter2": {
+      "voter": "0xf58e05B40E38f06c84cB36Dbd1113107885b587b",
+      "request": "44",
+      "handle": "0x73582e271d0dfd1564924fb1ef7199f8aaa3c40c87d71f45c9608b1a3b620501",
+      "verifiedNodes": [
+        0,
+        1
+      ],
+      "matched": true,
+      "transaction": {
+        "hash": "0xafd7fade4663a6cf4cb8fb01f34e8e4fec19b3debcd7a797b8ea5c0f76022541",
+        "nativeHash": "9F24DB92779A557BF85AA18F6CA6C87FBC17193A6ACBDB1903E2BB39DB597642",
+        "block": 11079221,
+        "gasUsed": "62548",
+        "feeQor": "0.00703665",
+        "explorer": "https://explore.qore.network/tx/9F24DB92779A557BF85AA18F6CA6C87FBC17193A6ACBDB1903E2BB39DB597642"
+      }
+    },
+    "voter3": {
+      "voter": "0x1abe40AC56267D169fb9651e1117660A65633d08",
+      "request": "45",
+      "handle": "0xe9e38ef86a7c3e108d346430e5d11999b1730c445216ddb8290d480668ae0501",
+      "verifiedNodes": [
+        0,
+        1
+      ],
+      "matched": true,
+      "transaction": {
+        "hash": "0x66f3a3f46d54f1f4f8aa84a84f318f027fe26b4c9350dd17f77e5ace6b709a15",
+        "nativeHash": "F2FC05BA9D6DF4F03A84C5C2860A59C68DD1985205033CEB0F4C14402FDA7FF6",
+        "block": 11079228,
+        "gasUsed": "62548",
+        "feeQor": "0.00703665",
+        "explorer": "https://explore.qore.network/tx/F2FC05BA9D6DF4F03A84C5C2860A59C68DD1985205033CEB0F4C14402FDA7FF6"
+      }
+    },
+    "voter4": {
+      "voter": "0x05CE374701929427Ff7eAe76ffe803a82CbEC93b",
+      "request": "46",
+      "handle": "0x91c6f3bdeab94cfc8f75f64139842e7b41e0abf7684543dcd29cd5b2c5ac0501",
+      "verifiedNodes": [
+        0,
+        1
+      ],
+      "matched": true,
+      "transaction": {
+        "hash": "0x29f5b45838aa16d6c3d22ce9fb63eb2e80400e95f511ef9db8bf6573b647dcdd",
+        "nativeHash": "7FCD7386C41A4F47A75A183FA62737D891A4A4AB9CC4B19891EF5AA7C75C80C9",
+        "block": 11079236,
+        "gasUsed": "62548",
+        "feeQor": "0.00703665",
+        "explorer": "https://explore.qore.network/tx/7FCD7386C41A4F47A75A183FA62737D891A4A4AB9CC4B19891EF5AA7C75C80C9"
+      }
+    },
+    "voter5": {
+      "voter": "0x994234837b86F17155BF3de38e394C577dCFF0Be",
+      "request": "47",
+      "handle": "0xfaa34e00e2456d4c3bd66410e2d55ecb6203d52ba13925be55bafbd6518f0501",
+      "verifiedNodes": [
+        0,
+        1
+      ],
+      "matched": true,
+      "transaction": {
+        "hash": "0x479776506fd23bfc9405aceacda734667f36c2e83f00466a519fe600a813cc9a",
+        "nativeHash": "91B01AFC1019A87D69F005B72A992F9180DFFA0BAEB71CDB6CA640E5893AAB8B",
+        "block": 11079244,
+        "gasUsed": "62536",
+        "feeQor": "0.0070353",
+        "explorer": "https://explore.qore.network/tx/91B01AFC1019A87D69F005B72A992F9180DFFA0BAEB71CDB6CA640E5893AAB8B"
+      }
+    }
+  },
+  "service": {
+    "url": "https://fhish-api.201-18-198-162.sslip.io",
+    "network": "diana",
+    "executor": "0x837f8277c539211ab45316381c61dc2f372a4b76",
+    "verifiedAt": "2026-12-01T09:11:07.196Z",
+    "nodes": [
+      {
+        "index": 0,
+        "committeeKeyHash": "0xa38f78d1e02cd5d2a3df6dc9bfb1389f1a1fd696e45d7098c7f17e8f3ae076fb"
+      },
+      {
+        "index": 1,
+        "committeeKeyHash": "0x8a2d3e28bbb6bc9067540a1867b599530bc114720a237237776c31a6e485334e"
+      },
+      {
+        "index": 2,
+        "committeeKeyHash": "0x23c86fbbecc1be396eba300340a7a7e68adf88d2700a2e295b414868a8f84083"
+      }
+    ]
+  },
+  "runNotes": [
+    "Five separate test accounts were operated on one machine. Each receipt was opened with that voter’s own registered recipient key pair.",
+    "The two privacy refusals are historical eth_call simulations. The voter request is public and its successful private comparison is a client-side observation."
+  ]
 }
