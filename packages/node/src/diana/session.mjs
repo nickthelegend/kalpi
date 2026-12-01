@@ -93,14 +93,17 @@ export async function preflight() {
     );
   }
 }
+const originalJournal = { transactions: proof.transactions, save };
+
 export async function native(
   name,
   signer,
   messages,
   mode = "hybrid",
   guard = (fee) => assert(fee < 200000n),
+  journal = originalJournal,
 ) {
-  const old = proof.transactions[name];
+  const old = journal.transactions[name];
   if (old?.block) return old;
   const receipt = old
     ? await nativeReceipt(old.hash, mode)
@@ -109,13 +112,13 @@ export async function native(
         messages,
         mode,
         (hash) => {
-          proof.transactions[name] = { hash };
-          save();
+          journal.transactions[name] = { hash };
+          journal.save();
         },
         guard,
       );
-  proof.transactions[name] = receipt;
-  save();
+  journal.transactions[name] = receipt;
+  journal.save();
   console.log(name, receipt.hash, receipt.block);
   return receipt;
 }
@@ -149,8 +152,8 @@ export async function evmReceipt(hash) {
   }
   throw Error("Awaiting native explorer index for " + hash);
 }
-export async function evm(name, who, call) {
-  let entry = proof.transactions[name];
+export async function evm(name, who, call, journal = originalJournal) {
+  let entry = journal.transactions[name];
   if (!entry) {
     const data = call.bytecode
       ? encodeDeployData(call)
@@ -161,22 +164,23 @@ export async function evm(name, who, call) {
     const estimate = await pub.estimateGas({ ...args, account: who.account });
     const gas = (estimate * 115n) / 100n + 5000n;
     assert(gas * gasPrice <= parseEther("0.8"), "EVM fee ceiling");
+    journal.checkFee?.(gas * gasPrice);
     const prepared = await who.wallet.prepareTransactionRequest({
       ...args,
       gas,
     });
     const signed = await who.account.signTransaction(prepared);
     const hash = keccak256(signed);
-    entry = proof.transactions[name] = { hash };
-    save();
+    entry = journal.transactions[name] = { hash };
+    journal.save();
     assert.equal(
       await who.wallet.sendRawTransaction({ serializedTransaction: signed }),
       hash,
     );
   }
   if (!entry.block) {
-    entry = proof.transactions[name] = await evmReceipt(entry.hash);
-    save();
+    entry = journal.transactions[name] = await evmReceipt(entry.hash);
+    journal.save();
     console.log(name, entry.hash, entry.block);
   }
   return entry;
