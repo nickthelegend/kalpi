@@ -424,3 +424,7 @@ img.obj { display: block; flex: none; object-fit: contain; }
 img.mark { border-radius: 24%; }
 @media (max-width: 400px) { .counter { grid-template-columns: 1fr; } }
 .dark img.mark { box-shadow: 0 0 0 1px rgba(255, 255, 255, .14); }
+.winner-grid { display: grid; grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr); gap: 12px; align-items: start; }
+.winner-grid .verdict-big { overflow-wrap: anywhere; }
+.counter code { font-size: 11px; }
+@media (max-width: 899px) { .winner-grid { grid-template-columns: 1fr; } }

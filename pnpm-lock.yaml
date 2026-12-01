@@ -13,6 +13,9 @@ importers:
       '@fhish/dashboard':
         specifier: workspace:*
         version: link:../../vendor/fhish/packages/dashboard
+      '@kalpi/sdk':
+        specifier: workspace:*
+        version: link:../sdk
       '@qorechain/pqc':
         specifier: 0.2.3
         version: 0.2.3

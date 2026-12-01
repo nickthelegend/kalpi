@@ -4,6 +4,7 @@ import {
   EXPLORER, POLL_ID, RELAYER_URL, addr, attestBallot, chainVerdict, deployment, loadPoll, n, peek, proof, pub,
   relayerStatus, sealChoice, short, signBallot, tx, visitor,
 } from "./diana.js";
+import { loadWinnerPoll, winnerRecord } from "./winner.js";
 import "./design.css";
 
 const REPO = "https://github.com/nickthelegend/kalpi";
@@ -36,9 +37,22 @@ export function useLive() {
   return { poll, error, relayer, retry: () => (setError(""), setAttempt((a) => a + 1)) };
 }
 
+function useWinner() {
+  const [win, setWin] = useState({});
+  useEffect(() => {
+    let live = true;
+    const load = () => loadWinnerPoll().then((d) => live && setWin({ d }), (e) => live && setWin((w) => ({ ...w, error: e.shortMessage ?? e.message })));
+    load();
+    const t = setInterval(load, 20_000);
+    return () => ((live = false), clearInterval(t));
+  }, []);
+  return win;
+}
+
 export default function Public() {
   const receipt = new URLSearchParams(location.search).get("receipt");
   const live = useLive();
+  const win = useWinner();
   useEffect(() => {
     document.title = receipt ? "Oracle receipt · Kalpi" : "Kalpi · the ballot box nobody can peek into";
   }, [receipt]);
@@ -62,8 +76,8 @@ export default function Public() {
             <Numbers poll={live.poll} />
             <PollSection poll={live.poll} relayer={live.relayer} />
             <Suspense fallback={<div className="state" role="status" style={{ marginTop: 84 }}><span className="pulse" /><div><h3>Loading the QoreX wallet desk…</h3></div></div>}><Wallet /></Suspense>
-            <Register poll={live.poll} />
-            <Reveal poll={live.poll} />
+            <Register poll={live.poll} win={win} />
+            <Reveal poll={live.poll} win={win} />
             <Receipts />
             <Verify relayer={live.relayer} />
           </>
@@ -474,7 +488,7 @@ function Desk({ poll, relayer }) {
 
 // ---------------------------------------------------------------- register: the refused peeks, live
 
-function Register({ poll }) {
+function Register({ poll, win }) {
   const [checks, setChecks] = useState(null);
   const [busy, setBusy] = useState(false);
   const organiser = poll.e.organiser;
@@ -522,7 +536,7 @@ function Register({ poll }) {
               ))}
             </ol>
           )}
-          <PeekCounter checks={checks} />
+          <PeekCounter checks={checks} win={win} />
           <p className="runlist-foot">Each line is an <code>eth_call</code> to the oracle at <a className="tx" href={addr(deployment.fhish.oracle)}>{short(deployment.fhish.oracle, 4)}</a> from <a className="tx" href={addr(organiser)}>{short(organiser, 4)}</a>. NotAllowed: the organiser is not on the count’s access list. NotPubliclyDecryptable: a count can only be published after close.</p>
         </div>
       </div>
@@ -532,12 +546,61 @@ function Register({ poll }) {
 
 // ---------------------------------------------------------------- reveal (night verdict cards, gold counts)
 
-function PeekCounter({ checks }) {
+function PeekCounter({ checks, win }) {
   const refused = checks ? checks.filter((c) => c.r.refused).length : null;
+  const onChain = win?.d?.refused;
+  const last = onChain?.events?.[onChain.events.length - 1];
   return (
     <div className="counter">
-      <div><span className="label">Peek attempts refused</span><b className="num">{refused ?? "…"}</b><small>just now, by Diana (eth_call, nothing recorded)</small></div>
-      <div><span className="label">Recorded on chain</span><b className="num dim">—</b><small>a public counter of refused peeks arrives with the next Kalpi contract</small></div>
+      <div><span className="label">Refused just now</span><b className="num">{refused ?? "…"}</b><small>the three checks above, answered by Diana (eth_call, nothing recorded)</small></div>
+      <div>
+        <span className="label">Recorded on chain</span>
+        <b className="num gold">{onChain ? onChain.count : win?.error ? "!" : "…"}</b>
+        <small>{onChain ? <>mined <code>PeekRefused</code> events on the winner-only poll #{winnerRecord.poll.id}{last && <> · <a className="tx" href={`${EXPLORER}/tx/${last.hash}`}>latest, block {n(last.block)} ↗</a></>}</> : win?.error ? `Could not read the counter: ${win.error}` : "reading PeekRefused events…"}</small>
+      </div>
+    </div>
+  );
+}
+
+function WinnerPanel({ win }) {
+  if (win?.error && !win.d) return <div className="state state-error"><span className="state-mark">!</span><div><h3>The winner-only poll did not answer</h3><p>{win.error}</p></div></div>;
+  if (!win?.d) return <div className="state" role="status"><span className="pulse" /><div><h3>Reading the winner-only poll from Diana…</h3></div></div>;
+  const { e, labels, winner, reveal, head } = win.d;
+  const status = winner ? "Winner opened 2-of-3" : e.closed ? "Closed · the committee is signing the winner open" : `Open · closes at block ${n(e.closesAt)}`;
+  return (
+    <div className="winner-grid">
+      <article className="verdict">
+        <div className="verdict-top"><span className="label">Winner-only poll #{winnerRecord.poll.id} · {String(e.ballots)} ballots</span><Obj name="threshold-disc" size={56} /></div>
+        <p className="verdict-note" style={{ color: "#f5f3fa", fontSize: 17, fontWeight: 700 }}>{e.title}</p>
+        {winner ? (
+          <p className="verdict-big">{winner.label}<small>won</small></p>
+        ) : (
+          <p className="verdict-big" style={{ color: "#cdc4ff", fontSize: "clamp(26px, 2.6vw, 34px)" }}>{e.closed ? "Being opened…" : "Counts hidden"}</p>
+        )}
+        {reveal && <div className="nodes">{[0, 1, 2].map((k) => <span key={k} className={`node ${reveal.signers.includes(k) ? "on" : ""}`}>Node {k}{reveal.signers.includes(k) ? " signed" : ""}</span>)}</div>}
+        <dl className="kv">
+          <div><dt>Status</dt><dd>{status}</dd></div>
+          <div><dt>What was opened</dt><dd>{winner ? "the winning option only" : "nothing yet"}</dd></div>
+          {reveal && <div><dt>Oracle request</dt><dd>#{reveal.requestId}</dd></div>}
+          <div><dt>Ties</dt><dd>lowest option index wins</dd></div>
+        </dl>
+        <div className="cell-links">
+          <a className="tx" href={addr(winnerRecord.contract)}>KalpiPoll {short(winnerRecord.contract, 4)} ↗</a>
+          {reveal && <a className="tx" href={`${EXPLORER}/tx/${reveal.hash}`}>winner revealed, block {n(reveal.block)} ↗</a>}
+        </div>
+      </article>
+      <div className="pnl">
+        <div className="pnl-tabs"><span className="pnl-tab on">Counts</span><span className="pnl-note">never opened</span></div>
+        <div className="pnl-body" style={{ gap: 0 }}>
+          {labels.map((l, i) => (
+            <div className="res" key={l}>
+              <div className="res-top"><span>{l}{winner?.index === i && <span className="gold-chip" style={{ marginLeft: 8 }}>winner</span>}</span><span className="hidden-pill">sealed</span></div>
+              <div className="bar bar-sealed" />
+            </div>
+          ))}
+          <p className="envelope-note" style={{ marginTop: 12 }}>The contract compares the encrypted counts with FHE and asks the committee to open one number: the index of the winner. The counts stay ciphertexts on chain for good. Read at block {n(head)}.</p>
+        </div>
+      </div>
     </div>
   );
 }
@@ -551,7 +614,7 @@ function RevealMode({ mode, setMode }) {
   );
 }
 
-function Reveal({ poll }) {
+function Reveal({ poll, win }) {
   const { labels, results, counts, e } = poll;
   const [mode, setMode] = useState("all");
   return (
@@ -564,15 +627,9 @@ function Reveal({ poll }) {
         </div>
         <Obj name="threshold-disc" size={120} className="l-head-obj obj-float" />
       </header>
-      <div className="mode-row"><RevealMode mode={mode} setMode={setMode} /><span className="envelope-note">Poll #{String(POLL_ID)} was created in <b>every count</b> mode.</span></div>
+      <div className="mode-row"><RevealMode mode={mode} setMode={setMode} /><span className="envelope-note">{mode === "all" ? <>Poll #{String(POLL_ID)} opens <b>every count</b>.</> : <>A winner-only poll opens <b>only the winner</b>; its counts are never revealed.</>}</span></div>
       {mode === "winner" ? (
-        <div className="state state-setup">
-          <span className="state-mark">1</span>
-          <div>
-            <h3>Winner-only polls are not on Diana yet</h3>
-            <p>In this mode the committee opens a single result, the winning option, computed while encrypted (an FHE argmax). The counts themselves are never revealed, not even after close. It ships with the next Kalpi contract; this view will list those polls when the first one exists.</p>
-          </div>
-        </div>
+        <WinnerPanel win={win} />
       ) : !e.finalised ? (
         <div className="state"><span className="state-mark">…</span><div><h3>{e.closed ? "The committee is signing the counts open" : "Counts open after the poll closes"}</h3><p>{e.closed ? "Each option settles when two nodes sign it." : `The poll closes at block ${n(e.closesAt)}.`}</p></div></div>
       ) : (

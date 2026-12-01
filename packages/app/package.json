@@ -11,6 +11,7 @@
   },
   "dependencies": {
     "@fhish/dashboard": "workspace:*",
+    "@kalpi/sdk": "workspace:*",
     "@qorechain/pqc": "0.2.3",
     "@qorechain/qoresign": "0.2.0",
     "@qorechain/qorex-rainbowkit": "0.1.0",
