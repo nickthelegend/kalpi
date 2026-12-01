@@ -55,7 +55,7 @@ function Threat() {
     <h2>Who gets a vote</h2>
     <p>A registered key can vote once per poll. A person can control multiple keys. An election requiring one vote per eligible person needs a separate eligibility mechanism. A voter can also show their decrypted choice to someone else, so coercion and vote buying remain possible.</p>
     <h2>Where this build runs</h2>
-    <p>The account picker uses public development accounts. A local RPC operator controls the chain and its block clock. The Diana testnet deployment is blocked pending test QOR for the deployer and voters, a Diana configuration and QoreX ML-DSA ballot signing.</p>
+    <p>The account picker uses public development accounts. A local RPC operator controls the chain and its block clock. The <a href="/diana">Diana register</a> reads the deployed contract. The operator CLI signs with registered Diana keys. Browser-wallet ballot signing on Diana still needs a QoreX integration.</p>
   </>;
 }
 

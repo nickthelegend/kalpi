@@ -682,3 +682,11 @@ footer i {
   .create-art, .empty-desk img { height: 158px; }
   .register-art { height: 180px; }
 }
+
+.diana-links { display: flex; flex-wrap: wrap; gap: 0 20px; }
+.diana-links a { display: inline-flex; align-items: center; min-height: 44px; color: var(--teal); text-underline-offset: 3px; }
+
+@media (max-width: 600px) {
+  nav:has(.desk-tools) { flex-wrap: wrap; gap: 4px 12px; padding-block: 8px; }
+  .desk-tools { flex-wrap: wrap; }
+}

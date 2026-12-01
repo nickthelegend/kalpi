@@ -496,6 +496,7 @@ export default function App() {
           )}
         </div>
         <div className="desk-tools">
+          <a className="guide-link" href="/diana">Diana register</a>
           <a className="guide-link" href="/docs/how-it-works">Docs</a>
           {!setup && !creating && current?.count > 0n && (
             <button className="new" disabled={busy || !!error} onClick={() => setCreating(true)}>
