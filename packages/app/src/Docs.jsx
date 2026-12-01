@@ -1,6 +1,6 @@
 import transcriptUrl from "../../../docs/proof/local-e2e.json?url&no-inline";
 import contractUrl from "../../contracts/src/SecretTally.sol?url&no-inline";
-import { Nav } from "./public/Public.jsx";
+import { AppBar, Footer, useLive } from "./public/Public.jsx";
 import "./docs.css";
 
 const pages = [
@@ -93,12 +93,13 @@ function Api() {
 }
 
 export default function Docs() {
+  const live = useLive();
   const slug = location.pathname.replace(/^\/docs\/?|\/$/g, "") || "how-it-works";
   const page = pages.find(item => item.slug === slug);
   const next = page && pages[pages.indexOf(page) + 1];
   document.title = (page?.title ?? "Page not found") + " · Secret Tally";
-  return <div className="st">
-    <Nav docs />
+  return <div className="site">
+    <AppBar live={live} docs />
     <div className="wrap book-layout">
       <aside className="book-index">
         <p className="book-label">Documentation</p>
@@ -108,13 +109,14 @@ export default function Docs() {
       </aside>
       {page ? <main id="main" className="chapter">
         <header className="chapter-head">
-          <div><p className="eyebrow">Secret Tally docs</p><h1>{page.title}</h1><p>{page.intro}</p></div>
+          <div><p className="kicker">Secret Tally docs</p><h1>{page.title}</h1><p>{page.intro}</p></div>
           <img src={"/art/3d/" + page.art + ".webp"} width="640" height="640" alt="" />
         </header>
         <article className="chapter-body"><page.body />
           <a className="chapter-next" href={next ? "/docs/" + next.slug : "/"}>{next ? next.title : "Back to the live poll"} <span aria-hidden="true">→</span></a>
         </article>
-      </main> : <main id="main" className="chapter"><div className="state"><b>Page not found</b><p>Choose a guide from the documentation index.</p></div></main>}
+      </main> : <main id="main" className="chapter"><div className="state"><span className="state-mark">?</span><div><h3>Page not found</h3><p>Choose a guide from the documentation index.</p></div></div></main>}
     </div>
+    <Footer />
   </div>;
 }
