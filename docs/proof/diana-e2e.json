@@ -1,7 +1,7 @@
 {
   "network": "qorechain-diana",
   "chainId": 9800,
-  "status": "open",
+  "status": "awaiting Diana input service",
   "accounts": {
     "organiser": {
       "hex": "0xB0b16D97D7b930711D23F6fA2D9A03e44CbC0343",
@@ -328,6 +328,13 @@
         "block": 11076331,
         "revert": "NotPubliclyDecryptable"
       }
+    },
+    "deadlineObservation": {
+      "block": 11076725,
+      "closesAt": 11076630,
+      "ballots": 0,
+      "closed": false,
+      "finalised": false
     }
   },
   "preparedInputs": {
