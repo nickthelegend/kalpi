@@ -9,6 +9,7 @@ import {FhishDecryptionOracle} from "fhish/FhishDecryptionOracle.sol";
 import {FhishCommittee} from "fhish/FhishCommittee.sol";
 import {externalEuint64} from "fhish/FHE.sol";
 import {KalpiPoll} from "../src/KalpiPoll.sol";
+import {SecretTally} from "../src/SecretTally.sol";
 
 contract KalpiPollTest is FhishBase {
     KalpiPoll tally;
@@ -50,6 +51,15 @@ contract KalpiPollTest is FhishBase {
         cmd[4] = tally.nativeChainId();
         cmd[5] = string(abi.encodePacked("Kalpi ballot ", vm.toString(tally.ballotDigest(id, h, voter))));
         return abi.decode(vm.ffi(cmd), (bytes));
+    }
+
+    function test_deprecatedAliasPreservesBothLegacySigningDomains() public {
+        SecretTally legacy = new SecretTally(executor, oracle);
+        bytes32 handle = keccak256("encrypted input");
+        bytes32 digest = keccak256(abi.encode("SECRET_TALLY_BALLOT_V1", block.chainid, address(legacy), uint256(1), handle, alice));
+        assertEq(legacy.ballotDigest(1, handle, alice), digest);
+        assertEq(legacy.walletBallotMessage(1, handle, alice),
+            abi.encodePacked("qorechain-msg-v1|qorechain-local|Secret Tally ballot ", vm.toString(digest)));
     }
 
     function test_aQorexWalletSignedBallotIsRelayedAndCounted() public {

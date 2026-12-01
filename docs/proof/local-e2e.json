@@ -1,7 +1,7 @@
 {
  "mode": "full-count",
  "what": "Kalpi end-to-end run on the Fhish relayer and local devchain",
- "startedAt": "2026-12-01T19:11:38.925Z",
+ "startedAt": "2026-12-01T19:15:43.815Z",
  "steps": [
   {
    "step": "KalpiPoll deployed on the Fhish relayer",
@@ -31,32 +31,32 @@
    "sec": 0.9,
    "ballots": [
     {
-     "voter": "0x5Ea659bB056D03F33bd6895E08630FafC9dD9e3F",
-     "gas": "1339742",
-     "encryptMs": 5,
+     "voter": "0x615dFfEF59003EDaE9De86425051b66Ff99efaF8",
+     "gas": "1340114",
+     "encryptMs": 6,
      "ciphertextBytes": 16883
     },
     {
-     "voter": "0xCA4ae4D053496C5ed97c91Af295E04205ef10085",
-     "gas": "1351838",
+     "voter": "0x3009c6410Ecf163e06674C28FE865347590aC2A7",
+     "gas": "1351982",
      "encryptMs": 1,
      "ciphertextBytes": 16883
     },
     {
-     "voter": "0xd32293A4ea22934FBb8a2aC9282942cf07284d58",
-     "gas": "1351850",
+     "voter": "0xD6A030BE78BD5b901D056B7Bd8114e06f15096a2",
+     "gas": "1351514",
      "encryptMs": 1,
      "ciphertextBytes": 16883
     },
     {
-     "voter": "0x3702d8D0a0db0BeFb69Ff079Ba00A855BBF3A657",
-     "gas": "1351910",
+     "voter": "0x99cB8506d2be5E6ff3C3CAC7902AA0518CdC9F5b",
+     "gas": "1351814",
      "encryptMs": 1,
      "ciphertextBytes": 16883
     },
     {
-     "voter": "0xFaE429DFB3cC8081cfDD3F74fEaeE141266AE4b0",
-     "gas": "1351826",
+     "voter": "0x108c3AC2500452644cBE3a6F97cc7695720F8561",
+     "gas": "1351970",
      "encryptMs": 1,
      "ciphertextBytes": 16883
     }
@@ -79,13 +79,13 @@
   },
   {
    "step": "poll closed",
-   "sec": 0.9,
+   "sec": 1,
    "requests": 3,
    "tx": "0x3ab08e6131ced9f31e1c8ec4ba8b6f7b03f6f65b2bc0b8622299280110fad29a"
   },
   {
    "step": "result settled: each count decrypted by 2 of 3 nodes and verified on chain",
-   "sec": 10.2,
+   "sec": 10.8,
    "results": [
     2,
     2,
@@ -94,49 +94,49 @@
    "ballots": 5,
    "receipts": [
     {
-     "option": 1,
-     "tx": "0x21c6ef7ef24694dd222d6182602d6226a36b94168913817fb158d75f900c20b3",
-     "block": 90,
-     "request": "1",
-     "value": "2",
-     "signers": [
-      0,
-      1
-     ],
-     "receiptHash": "0x180c98c0ce54e23e36ee833084b60e3aa7ada7290a950f0fb7c8374ec4be63a8"
-    },
-    {
      "option": 2,
-     "tx": "0x18db21a77c6f39a3273f3f0fa6367b59fb5a3638c5c99be2cdd64928afb5ce68",
-     "block": 91,
+     "tx": "0xf4e7bed3275dedf1c3753d40fb5f7874f808d71b5f0b93f68ad27e4feec1fea6",
+     "block": 90,
      "request": "2",
      "value": "1",
      "signers": [
       1,
       2
      ],
-     "receiptHash": "0xca8ef8a922bce9df3b371c6e954d9c9d79f1391123bf07a0b22a83343a8f5705"
+     "receiptHash": "0x727c231e3188bb4232bda9441e1b9fdf15f7fe9dde9335b2ea0025ad7d0526a9"
     },
     {
      "option": 0,
-     "tx": "0xdf7b6d4ec2e04db81f696f95e6df7a15ae3dd59ff120d1c6baa5c304f2883563",
-     "block": 92,
+     "tx": "0x29804b1c0b033e315918abbb40f159a1934a3a8ccd0b62a97b8985fb70cd8ca8",
+     "block": 91,
      "request": "0",
      "value": "2",
      "signers": [
       0,
       1
      ],
-     "receiptHash": "0x1adce8b89787618659db0d236316cf2c3dcd0f63a155bfbcb52a6e10d349afb3"
+     "receiptHash": "0xf76842ff796eabc58b5d51d2b142efbeaf846d0519fffd24fb106120fb17150a"
+    },
+    {
+     "option": 1,
+     "tx": "0xd711465232d1b612f64ed4084f3ed8ac74440f01d55c9be88ed9ea92a0ebafe6",
+     "block": 92,
+     "request": "1",
+     "value": "2",
+     "signers": [
+      1,
+      2
+     ],
+     "receiptHash": "0x4d6bcad732783f600b751701e7616aca881a6323b894b9859c3ac6c1eda40dc7"
     }
    ]
   },
   {
    "step": "every voter unseals their own ballot, sealed to their ML-KEM-1024 key",
-   "sec": 10.8,
+   "sec": 11.4,
    "receipts": [
     {
-     "voter": "0x5Ea659bB",
+     "voter": "0x615dFfEF",
      "voted": 0,
      "unsealed": 0,
      "nodes": [
@@ -145,7 +145,7 @@
      ]
     },
     {
-     "voter": "0xCA4ae4D0",
+     "voter": "0x3009c641",
      "voted": 1,
      "unsealed": 1,
      "nodes": [
@@ -154,7 +154,7 @@
      ]
     },
     {
-     "voter": "0xd32293A4",
+     "voter": "0xD6A030BE",
      "voted": 0,
      "unsealed": 0,
      "nodes": [
@@ -163,7 +163,7 @@
      ]
     },
     {
-     "voter": "0x3702d8D0",
+     "voter": "0x99cB8506",
      "voted": 2,
      "unsealed": 2,
      "nodes": [
@@ -172,7 +172,7 @@
      ]
     },
     {
-     "voter": "0xFaE429DF",
+     "voter": "0x108c3AC2",
      "voted": 1,
      "unsealed": 1,
      "nodes": [
@@ -184,7 +184,7 @@
   },
   {
    "step": "done",
-   "sec": 10.8
+   "sec": 11.4
   }
  ],
  "devchainDelta": {
@@ -196,5 +196,5 @@
   "pqcKeys": 5
  },
  "result": "pass",
- "seconds": 10.8
+ "seconds": 11.4
 }

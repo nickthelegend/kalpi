@@ -1,7 +1,7 @@
 // Replay the winner-only transcript using public Diana endpoints and the checked-in ABI.
 import assert from "node:assert/strict";
 import fs from "node:fs";
-import { createPublicClient, http, keccak256, parseAbi, parseEther, parseEventLogs } from "viem";
+import { createPublicClient, encodeAbiParameters, encodeDeployData, http, keccak256, parseAbi, parseEther, parseEventLogs } from "viem";
 import { parseAddress } from "@qorechain/qoresign";
 import { peekAttemptsRefused, readWinner } from "@kalpi/sdk";
 
@@ -28,6 +28,16 @@ assert.equal(await client.getChainId(), 9800);
 assert.equal(keccak256(await client.getCode({ address })), proof.runtimeCodeHash);
 assert.equal((await read(address, "fhishExecutor")).toLowerCase(), proof.executor.toLowerCase());
 assert.equal((await read(address, "oracle")).toLowerCase(), proof.oracle.toLowerCase());
+const deployment = await client.getTransaction({ hash: proof.transactions.deploy.hash });
+const args = [proof.executor, proof.oracle];
+assert.deepEqual(proof.constructorArguments, args);
+const constructorSuffix = encodeAbiParameters([{ type: "address" }, { type: "address" }], args).slice(2);
+assert(deployment.to === null && deployment.input.endsWith(constructorSuffix));
+assert.equal(keccak256(deployment.input.slice(0, -constructorSuffix.length)), proof.creationBytecodeHash);
+if (process.argv.includes("--check-build")) {
+  const build = JSON.parse(fs.readFileSync(new URL("../../../../packages/contracts/out/KalpiPoll.sol/KalpiPoll.json", import.meta.url)));
+  assert.equal(encodeDeployData({ abi: build.abi, bytecode: build.bytecode.object, args }), deployment.input);
+}
 const logs = async (tx, emitter, eventName) => {
   const r = await client.getTransactionReceipt({ hash: tx.hash });
   return parseEventLogs({ abi, eventName, strict: true, logs: r.logs.filter(l => l.address.toLowerCase() === emitter.toLowerCase()) });

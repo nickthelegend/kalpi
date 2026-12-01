@@ -167,5 +167,10 @@
     "0xad6dc7da28099cd8f543dec38602cee62e11ab41fbc873ed66c2359a1a540501"
   ],
   "operatorFeesIncludingFundingFeeQor": "1.2850072125",
-  "status": "pass"
+  "status": "pass",
+  "creationBytecodeHash": "0x3c89cbab09b34ecaf602703c572b2271cace17049788f86eeff0ebad04febd48",
+  "constructorArguments": [
+    "0x837f8277c539211ab45316381c61dc2f372a4b76",
+    "0x02e87d3209d935260d02701a1f1809ae9c0dfae5"
+  ]
 }
