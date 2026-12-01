@@ -1,12 +1,13 @@
 import transcriptUrl from "../../../docs/proof/local-e2e.json?url&no-inline";
 import contractUrl from "../../contracts/src/SecretTally.sol?url&no-inline";
+import { Nav } from "./public/Public.jsx";
 import "./docs.css";
 
 const pages = [
-  { slug: "how-it-works", title: "How it works", art: "process", intro: "Follow a ballot from the voter’s browser to the public count.", body: How },
-  { slug: "verify", title: "Verify in 5 minutes", art: "verify", intro: "Trace five ballots through a recorded local election. You can check the evidence with just a browser.", body: Verify },
-  { slug: "threat-model", title: "Threat model", art: "threat", intro: "Which details stay private, who holds the keys, and where the guarantees end.", body: Threat },
-  { slug: "api", title: "API reference", art: "api", intro: "Read a poll, submit an encrypted ballot and match each final count to its oracle receipt.", body: Api },
+  { slug: "how-it-works", title: "How it works", art: "sealed-envelope", intro: "Follow a ballot from the voter’s browser to the public count.", body: How },
+  { slug: "verify", title: "Verify in 5 minutes", art: "receipt", intro: "Trace five ballots through a recorded local election. You can check the evidence with just a browser.", body: Verify },
+  { slug: "threat-model", title: "Threat model", art: "threshold-disc", intro: "Which details stay private, who holds the keys, and where the guarantees end.", body: Threat },
+  { slug: "api", title: "API reference", art: "register-book", intro: "Read a poll, submit an encrypted ballot and match each final count to its oracle receipt.", body: Api },
 ];
 
 function How() {
@@ -96,27 +97,24 @@ export default function Docs() {
   const page = pages.find(item => item.slug === slug);
   const next = page && pages[pages.indexOf(page) + 1];
   document.title = (page?.title ?? "Page not found") + " · Secret Tally";
-  return <div className="wrap handbook">
-    <header className="mast">
-      <a className="brand" href="/"><i className="brandmark" aria-hidden="true">Ⅲ</i> Secret Tally</a>
-      <a className="desk-link" href="/">Ballot desk <span aria-hidden="true">↗</span></a>
-    </header>
-    <div className="book-layout">
+  return <div className="st">
+    <Nav docs />
+    <div className="wrap book-layout">
       <aside className="book-index">
         <p className="book-label">Documentation</p>
         <nav aria-label="Documentation">{pages.map(item =>
           <a key={item.slug} href={"/docs/" + item.slug} aria-current={item === page ? "page" : undefined}>{item.title}</a>
         )}</nav>
       </aside>
-      {page ? <main className="chapter">
+      {page ? <main id="main" className="chapter">
         <header className="chapter-head">
-          <div><h1>{page.title}</h1><p>{page.intro}</p></div>
-          <img src={"/art/" + page.art + ".webp"} width="480" height="320" alt="" />
+          <div><p className="eyebrow">Secret Tally docs</p><h1>{page.title}</h1><p>{page.intro}</p></div>
+          <img src={"/art/3d/" + page.art + ".webp"} width="640" height="640" alt="" />
         </header>
         <article className="chapter-body"><page.body />
-          <a className="chapter-next" href={next ? "/docs/" + next.slug : "/"}>{next ? next.title : "Return to the ballot desk"} <span aria-hidden="true">→</span></a>
+          <a className="chapter-next" href={next ? "/docs/" + next.slug : "/"}>{next ? next.title : "Back to the live poll"} <span aria-hidden="true">→</span></a>
         </article>
-      </main> : <main className="sheet blank"><h1>Page not found</h1><p>Choose a guide from the documentation index.</p></main>}
+      </main> : <main id="main" className="chapter"><div className="state"><b>Page not found</b><p>Choose a guide from the documentation index.</p></div></main>}
     </div>
   </div>;
 }

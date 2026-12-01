@@ -1,0 +1,6 @@
+{
+  "rewrites": [
+    { "source": "/relayer/:path*", "destination": "https://fhish-api.201-18-198-162.sslip.io/:path*" },
+    { "source": "/((?!relayer/|assets/|art/|fonts/|.*\\..*).*)", "destination": "/index.html" }
+  ]
+}
