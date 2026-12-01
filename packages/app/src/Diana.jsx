@@ -1,5 +1,6 @@
 import { useEffect, useState } from "react";
 import { createPublicClient, http, parseAbi } from "viem";
+import DianaReceipt from "./DianaReceipt.jsx";
 import deployment from "../../../deployments/diana.json";
 import proof from "../../../docs/proof/diana-e2e.json";
 
@@ -26,6 +27,14 @@ const read = (fn, block) =>
     blockNumber: block,
   });
 export default function Diana() {
+  const hash = new URLSearchParams(window.location.search).get("receipt");
+  return hash ? (
+    <DianaReceipt client={pub} deployment={deployment} hash={hash} />
+  ) : (
+    <DianaPoll />
+  );
+}
+function DianaPoll() {
   const [poll, setPoll] = useState(null),
     [error, setError] = useState(""),
     [attempt, setAttempt] = useState(0);
@@ -155,6 +164,18 @@ export default function Diana() {
                   ))}
               </div>
             </section>
+            {e.finalised && deployment.election.counts && (
+              <section className="personal">
+                <h3>Inspect the oracle events</h3>
+                <div className="diana-links">
+                  {deployment.election.counts.map((c) => (
+                    <a key={c.option} href={"?receipt=" + c.transaction.hash}>
+                      {poll.labels[c.option]} · threshold receipt ↗
+                    </a>
+                  ))}
+                </div>
+              </section>
+            )}
             {e.finalised && proof.receipts && (
               <section className="personal">
                 <h3>Private receipt checks</h3>
@@ -163,7 +184,7 @@ export default function Diana() {
                   {Object.entries(proof.receipts)
                     .filter(([, r]) => r.matched)
                     .map(([role, r]) => (
-                      <a key={role} href={r.transaction.explorer}>
+                      <a key={role} href={"?receipt=" + r.transaction.hash}>
                         <strong>Voter {role.replace("voter", "")}</strong>
                         <span>
                           Matched · nodes {r.verifiedNodes.join(" + ")} ↗

@@ -694,3 +694,32 @@ footer i {
 .receipt-checks { margin-top: 12px; }
 .receipt-checks a { display: flex; align-items: center; justify-content: space-between; color: var(--teal); text-underline-offset: 3px; border-top: 1px solid var(--line); min-height: 44px; gap: 12px; }
 .receipt-checks span { font: 13px var(--mono); }
+
+.oracle-detail {
+  margin: 24px auto;
+  max-width: 880px;
+  padding: clamp(20px, 4vw, 48px);
+}
+.oracle-detail h1 { margin: 22px 0; }
+.oracle-detail dl { margin: 0 0 22px; }
+.oracle-detail dl div {
+  display: grid;
+  grid-template-columns: minmax(145px, .8fr) minmax(0, 2fr);
+  gap: 20px;
+  padding: 12px 0;
+  border-bottom: 1px solid var(--line);
+}
+.oracle-detail dt { font-weight: 600; }
+.oracle-detail dd {
+  margin: 0;
+  font-family: var(--mono);
+  overflow-wrap: anywhere;
+}
+.oracle-detail .guide-link {
+  display: inline-flex;
+  min-height: 44px;
+  align-items: center;
+}
+@media (max-width: 600px) {
+  .oracle-detail dl div { grid-template-columns: 1fr; gap: 4px; }
+}
