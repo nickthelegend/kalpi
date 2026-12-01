@@ -101,7 +101,8 @@ export async function sendNative(
   const hash = createHash("sha256").update(txBytes).digest("hex").toUpperCase();
   submitted(hash);
   const sent = await broadcastTx({ rest, txBytes });
-  if (sent.code !== 0) throw Error("Native admission " + sent.code + " " + sent.log);
+  if (sent.code !== 0)
+    throw Error("Native admission " + sent.code + " " + sent.log);
   assert.equal(sent.txhash, hash);
   return nativeReceipt(hash, mode);
 }
@@ -125,7 +126,13 @@ export async function nativeReceipt(hash, mode) {
             ),
         ),
       );
-    return { hash, block: Number(receipt.height), gasUsed: receipt.gas_used, feeUqor: tx.tx.auth_info.fee.amount[0].amount, explorer: "https://explore.qore.network/tx/" + hash };
+    return {
+      hash,
+      block: Number(receipt.height),
+      gasUsed: receipt.gas_used,
+      feeUqor: tx.tx.auth_info.fee.amount[0].amount,
+      explorer: "https://explore.qore.network/tx/" + hash,
+    };
   }
   throw Error("Timed out waiting for native receipt " + hash);
 }
@@ -133,7 +140,12 @@ export async function nativeReceipt(hash, mode) {
 export function windowMessage(signer, targets, count, blocks, allowanceUqor) {
   return {
     typeUrl: "/qorechain.pqc.v1.MsgOpenEVMWindow",
-    value: message(field(1, signer.sender.bech32), field(2, BigInt(blocks)),
-      field(3, BigInt(count)), field(4, String(allowanceUqor)), ...targets.map(t => field(6, t))),
+    value: message(
+      field(1, signer.sender.bech32),
+      field(2, BigInt(blocks)),
+      field(3, BigInt(count)),
+      field(4, String(allowanceUqor)),
+      ...targets.map((t) => field(6, t)),
+    ),
   };
 }
