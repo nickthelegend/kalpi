@@ -12,3 +12,5 @@ The submission deadline supplied for QoreChain Encrypted Apps is December 2, 202
 | Submission materials | [Public repository](https://github.com/nickthelegend/kalpi) · [Movie](film/kalpi.mp4) · [Cover](shots/featured-16x9.png) · [Form draft](../HACKATHON_SUBMISSION_FORM.md) |
 
 The entry owner handles registration, the public video URL and form submission. For judging, use the [claims table](../README.md#claims-and-evidence) and [verification commands](../TESTING.md).
+
+The hosted winner panel passed its current 375 px and 1440 px checks. The UI’s reveal-event lookup currently uses the latest block as its upper bound. Diana enforces a 10,000-block log range. The recorded settlement block, 11,103,830, is sufficient for both bounds when looking up this receipt during judging. The SDK already bounds and pages the separate refusal lookup. [UI lookup](../packages/app/src/public/winner.js) · [Settled block](proof/diana-winner.json) · [SDK index](../packages/sdk/src/index.mjs)
