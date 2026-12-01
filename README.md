@@ -2,17 +2,18 @@
 
 **Run a poll with encrypted ballots so voters can choose before anyone sees the running totals.**
 
-**Live site: <https://secret-tally-qorechain.vercel.app>**: the Diana poll, read from chain as you load it. Seal and sign a test ballot in your browser, watch the organiser's peeks get refused live, and decode every threshold count and voter receipt from the oracle's events.
+**Live site: <https://secret-tally-qorechain.vercel.app>**: the Diana poll, read from chain as you load it. Seal and sign a test ballot in your browser, **vote in the open judges' poll with your own QoreX wallet**, watch the organiser's peeks get refused live, and decode every threshold count and voter receipt from the oracle's events. [PQC audit notes](docs/AUDIT.md)
 
 [Watch the 1:06 submission film](docs/film/secret-tally.mp4) · [See the five-voter Diana election](#live-election-on-diana)
 
-[![The live Secret Tally site: the lead line and the glass ballot box over live Diana KPI tiles](docs/shots/site-hero-1440.png)](https://secret-tally-qorechain.vercel.app)
+[![The live Secret Tally site: the lead line on a night hero with the violet glass ballot box, over a live preview of the Diana poll](docs/shots/site-hero-1440.png)](https://secret-tally-qorechain.vercel.app)
 
 | Encrypted Apps requirement | What a voter can verify | Evidence |
 |---|---|---|
 | ML-KEM-1024 | Committee nodes seal their partial decryptions to the voter's ML-KEM-1024 + X25519 recipient key. | [Envelope creation](vendor/fhish/packages/node/src/kms-node.mjs) |
 | Registered recipient keys | Nodes look up the voter's registered QoreSeal key before returning a ballot receipt. | [On-chain registry](vendor/fhish/packages/contracts/src/SealKeyRegistry.sol) · [Node lookup](vendor/fhish/packages/node/src/kms-node.mjs) |
 | ML-DSA key binding | The registered ML-DSA-87 key authorises the recipient key and signs the ballot. Its hash can vote once per poll. | [Registration checks](vendor/fhish/packages/contracts/src/SealKeyRegistry.sol) · [Ballot checks](packages/contracts/src/SecretTally.sol) |
+| QoreX wallet ballots | A judge connects QoreX, the page reads their registered ML-DSA-87 key with `pqcKeyStatus`, QoreX signs the ballot (QoreSign message format) and Diana checks it with `pqcVerify` in `voteSigned`. | [Contract](packages/contracts/src/SecretTally.sol) · [Wallet desk](packages/app/src/public/Wallet.jsx) · [Relayer](packages/app/api/_relay.mjs) · [Transcript](docs/proof/diana-v2.json) |
 | Client-side encryption and decryption | The tab encrypts a choice with TFHE WASM. It later verifies committee signatures, opens the voter's envelopes and combines the shares. | [Ballot interface](packages/app/src/App.jsx) · [Browser crypto](vendor/fhish/packages/dashboard/src/lib/fhish.js) |
 
 ## Live election on Diana
@@ -44,6 +45,25 @@ The Fhish deployer contributed **7.24217 test QOR** including the bank fee. Its 
 
 To verify independently, run `node packages/node/src/diana/verify.mjs` with workspace dependencies installed. The [live site](https://secret-tally-qorechain.vercel.app) reads the same election from Diana RPC.
 
+## The judges' poll: vote with your own QoreX wallet
+
+**Secret Tally v2 runs at [`0x6b1ccb60ddda5d69199f08302e8ae45668432a88`](https://explore.qore.network/address/0x6b1ccb60ddda5d69199f08302e8ae45668432a88) on Diana with poll 1 open until block 11,914,275 (about 15 December 2026, inside the jury's scoring window).** Open the live site, connect QoreX in the *Vote with QoreX* section, pick an option and cast.
+
+1. The page connects QoreX through the official [`@qorechain/qorex-rainbowkit`](https://www.npmjs.com/package/@qorechain/qorex-rainbowkit) connector and reads your native account's registered ML-DSA-87 key from the `pqcKeyStatus` precompile.
+2. Your choice is encrypted in the tab (TFHE) and attested by the Diana coprocessor to the relayer.
+3. QoreX signs `"Secret Tally ballot 0x<ballotDigest>"` with your registered ML-DSA-87 key (`signArbitrary`, QoreSign's `qorechain-msg-v1` format); the page checks that signature against your registered key before sending anything.
+4. QoreX cannot send EVM transactions yet, so a relayer ([`/api/relay`](packages/app/api/_relay.mjs), a dedicated account with its own registered key and an EVM window scoped to this contract) submits `voteSigned`. Diana checks your key (`pqcKeyStatus`) and signature (`pqcVerify`) itself, so the relayer cannot change, redirect or replay the ballot. One ballot per key.
+
+Message signing (`signArbitrary`) is announced for QoreX but not in every build yet. The page tries it and says so plainly when your build refuses. Proof that the path works, from [`docs/proof/diana-v2.json`](docs/proof/diana-v2.json):
+
+| Run | Ballot | Block |
+|---|---|---|
+| Node, a voter signing exactly as QoreX signs ([v2-ballot.mjs](packages/node/src/diana/v2-ballot.mjs)) | 1 | 11,084,341 |
+| The page in a browser with the official QoreX test double [`@qorechain/qorex-wallet-mock`](https://www.npmjs.com/package/@qorechain/qorex-wallet-mock) (real QoreSign signing, a test judge whose key is registered on Diana), local relayer ([qorex-e2e.mjs](packages/app/scripts/qorex-e2e.mjs)) | 2 | 11,084,605 |
+| The same against the deployed site and its Vercel relayer, a second test judge; its 375 px rerun was refused with "already voted" | 3 | 11,084,707 |
+
+Eight Foundry tests pass, including the two for `voteSigned` (a relayer cannot swap the choice, credit another voter, reuse a raw-digest signature, replay through another relayer, move it to another poll or vote after the deadline). Every PQC call is listed in [docs/AUDIT.md](docs/AUDIT.md).
+
 ### The live site
 
 | What you see | Where it comes from |
@@ -52,19 +72,25 @@ To verify independently, run `node packages/node/src/diana/verify.mjs` with work
 | Signer chips and receipt hashes on each count | `receipts(request)` on the Fhish decryption oracle |
 | Organiser peek attempts | `eth_call` of `requestUserDecryption` / `requestDecryption` as the organiser: at block 11,078,686 (all five ballots in, poll open) → `NotAllowed` and `NotPubliclyDecryptable`; at the latest block → `NotAllowed` |
 | The voting desk | Encrypts your choice with tfhe 1.8.2 WASM under Diana's network key, gets the Diana coprocessor's ML-DSA-87 attestation (checked against the key hash pinned in the executor), signs the contract's `ballotDigest` with a fresh ML-DSA-87 key, then asks Diana via `eth_call` whether it would count. Poll 2 is closed, so Diana answers `VotingClosed`. Nothing is sent or paid. |
+| Vote with QoreX | The v2 contract's `election`/`labels`, your key from `pqcKeyStatus`, the relayer's balance and EVM window from `GET /api/relay` |
 | `/?receipt=<tx>` | The transaction's `DecryptionSettled` or `UserDecryptionRequested` event, decoded from Diana |
 
 The hosted relayer only allows the Fhish site's origin, so this site reaches it same-origin under `/relayer` (a Vercel rewrite, [vercel.json](packages/app/vercel.json)). `/local` keeps the full create-vote-close-unseal flow against a local devchain.
 
 | | 1440 px | 375 px |
 |---|---|---|
+| Vote with QoreX, counted on Diana | [vote](docs/shots/site-qorex-vote-1440.png) | [already voted](docs/shots/site-qorex-vote-375.png) |
+| The poll | [poll](docs/shots/site-poll-1440.png) | [poll](docs/shots/site-poll-375.png) |
 | Voting desk, run to Diana's answer | [desk](docs/shots/site-desk-1440.png) | [desk](docs/shots/site-desk-375.png) |
 | Register and live peeks | [register](docs/shots/site-register-1440.png) | [register](docs/shots/site-register-375.png) |
 | 2-of-3 reveal | [reveal](docs/shots/site-reveal-1440.png) | [reveal](docs/shots/site-reveal-375.png) |
 | Voter receipts | [receipts](docs/shots/site-receipts-1440.png) | [receipts](docs/shots/site-receipts-375.png) |
 | Verify panel | [verify](docs/shots/site-verify-1440.png) | [verify](docs/shots/site-verify-375.png) |
 | Decoded oracle receipt | [receipt](docs/shots/site-oracle-receipt-1440.png) | [receipt](docs/shots/site-oracle-receipt-375.png) |
-| Whole page | [home](docs/shots/site-home-1440.png) | [home](docs/shots/site-home-375.png) | [Submission film](docs/film/secret-tally.mp4) · [Film review](docs/film/REVIEW.md)
+| Whole page | [home](docs/shots/site-home-1440.png) | [home](docs/shots/site-home-375.png) |
+| Docs | [docs](docs/shots/site-docs-1440.png) | [docs](docs/shots/site-docs-375.png) |
+
+The site uses the design system of Seter, Nick's NEAR build (Urbanist + Space Mono, porcelain app with one night hero, violet accent, brass gold for revealed counts). [Submission film](docs/film/secret-tally.mp4) · [Film review](docs/film/REVIEW.md)
 
 ## Verify the local election in 5 minutes
 

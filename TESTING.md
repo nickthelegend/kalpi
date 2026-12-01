@@ -6,7 +6,7 @@ Run `./scripts/local.sh verify` from the repository root. It takes the shared he
 
 | Check | Evidence |
 |---|---|
-| Six Foundry contract tests | The suite exercises registered key ownership, ballot signatures, duplicate voting, deadlines, per-voter ballot permissions, bounded options, oracle callbacks and encrypted count operations. Foundry uses the Fhish FFI harness with the real QoreChain ML-DSA library. [Tests](packages/contracts/test/SecretTally.t.sol) |
+| Eight Foundry contract tests | The suite exercises registered key ownership, ballot signatures, duplicate voting, deadlines, per-voter ballot permissions, bounded options, oracle callbacks and encrypted count operations, plus ballots signed in a QoreX wallet and relayed with `voteSigned` (signed over `@qorechain/qoresign`'s message bytes; a relayer cannot swap, redirect, replay or move them). Foundry uses the Fhish FFI harness with the real QoreChain ML-DSA library. [Tests](packages/contracts/test/SecretTally.t.sol) |
 | Five-voter election | Five fresh accounts register keys and cast TFHE-encrypted choices 0, 1, 0, 2, 1. The organiser's peek returns `NotAllowed`, public decryption returns `NotPubliclyDecryptable` and the second vote returns `AlreadyVoted`. [Runner](packages/node/src/e2e.mjs) |
 | Threshold reveal and private receipts | The final counts must be **2 / 2 / 1**. Each option needs a settlement receipt with a signing quorum. All five voters must recover their original choice from signed ML-KEM-1024 envelopes. [Machine-readable transcript](docs/proof/local-e2e.json) |
 
@@ -33,4 +33,9 @@ The first poll expired with zero votes while the input gateway returned 503. The
 
 A production build served the local voting desk and the read-only Diana register. Playwright recorded real browser encryption, refusal, reveal and unsealing locally, and the open and finalised Diana poll from its RPC. Playwright opened the threshold and private-request links against live RPC, checked their event names, blocks and expected signer values, and verified both receipt pages fit at 375 and 1440 px. [Film review](docs/film/REVIEW.md)
 
-The final Foundry run passed all six tests with zero failures or skips. The 66-second H.264/AAC submission film decoded in full at 1,584 frames. [Export measurements and review](docs/film/REVIEW.md)
+The final Foundry run passed all eight tests with zero failures or skips (`voteSigned` added on 1 December 2026). The 66-second H.264/AAC submission film decoded in full at 1,584 frames. [Export measurements and review](docs/film/REVIEW.md)
+
+## QoreX wallet ballots (v2)
+
+- `node packages/node/src/diana/v2.mjs` provisions the relayer, deploys v2 and opens the judges' poll; `v2-ballot.mjs` relays a ballot signed exactly as QoreX signs; `v2-judge.mjs [index]` registers a test judge's ML-DSA-87 key as QoreX derives it.
+- `node packages/app/scripts/qorex-e2e.mjs <site> <shotsDir>` drives the real page with `@qorechain/qorex-wallet-mock` (planned profile, real QoreSign signing). It counted ballot 2 locally (block 11,084,605) and ballot 3 on the deployed site through the Vercel relayer (block 11,084,707); each rerun with the same key was refused with "already voted". [Transcript](docs/proof/diana-v2.json)
