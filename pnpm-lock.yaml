@@ -53,6 +53,9 @@ importers:
       '@qorechain/qoreseal':
         specifier: 0.1.0
         version: 0.1.0
+      '@qorechain/qoresign':
+        specifier: 0.1.0
+        version: 0.1.0
       node-tfhe:
         specifier: 1.8.2
         version: 1.8.2
