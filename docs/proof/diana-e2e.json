@@ -1,7 +1,7 @@
 {
   "network": "qorechain-diana",
   "chainId": 9800,
-  "status": "awaiting Diana input service",
+  "status": "open",
   "accounts": {
     "organiser": {
       "hex": "0xB0b16D97D7b930711D23F6fA2D9A03e44CbC0343",
@@ -280,13 +280,61 @@
       "feeQor": "0.041834475",
       "explorer": "https://explore.qore.network/tx/5DE7BD5079374025D24CCCA277571142716ABDBF0C1BAF19712F7BA4037ADD51"
     },
-    "createElection": {
+    "poll1.create": {
       "hash": "0xc62b807ce4716f8ab0498734d5e22b72a642e059b2f0cfcbf06a93fc8a74ef76",
       "nativeHash": "0BA0B60493389A5A40BDBF0187F055AB0D7E9D26D439AE2EDB300FD6137ACD43",
       "block": 11076330,
       "gasUsed": "873359",
       "feeQor": "0.0982528875",
       "explorer": "https://explore.qore.network/tx/0BA0B60493389A5A40BDBF0187F055AB0D7E9D26D439AE2EDB300FD6137ACD43"
+    },
+    "createElection": {
+      "hash": "0x8be4df11da3a6d0afc28998359ac28622463a06e7d242121434ed3d986e9e33d",
+      "nativeHash": "EBDEA8D69E05BC9033399B96CF8C0BBE015FB306FBA6A0EC7BE4C2317497B5E9",
+      "block": 11078665,
+      "gasUsed": "856259",
+      "feeQor": "0.0963291375",
+      "explorer": "https://explore.qore.network/tx/EBDEA8D69E05BC9033399B96CF8C0BBE015FB306FBA6A0EC7BE4C2317497B5E9"
+    },
+    "voter1.vote": {
+      "hash": "0x0f690ae6e78d4083016a86c8030af59373e1e336c8814b8acc7d3e61f2797593",
+      "nativeHash": "6B6C6C47A57635EE657290B91ABF459AE9B1DF5DD9652BF3B8ABF405E47B234F",
+      "block": 11078670,
+      "gasUsed": "1344714",
+      "feeQor": "0.151280325",
+      "explorer": "https://explore.qore.network/tx/6B6C6C47A57635EE657290B91ABF459AE9B1DF5DD9652BF3B8ABF405E47B234F"
+    },
+    "voter2.vote": {
+      "hash": "0x0c9fbcfb03c85f92294cb800f9d434e363af119b91170a9f7838e8a8df6c9346",
+      "nativeHash": "F1862F697087C35755539EF8835C60E60F88EE123E2C9B6BF7D6F54B577A0EA9",
+      "block": 11078674,
+      "gasUsed": "1356522",
+      "feeQor": "0.152608725",
+      "explorer": "https://explore.qore.network/tx/F1862F697087C35755539EF8835C60E60F88EE123E2C9B6BF7D6F54B577A0EA9"
+    },
+    "voter3.vote": {
+      "hash": "0x0a236a3c947ed5bcf0e2c7438709711aaabb4d70c4e059268c2836df32f595b6",
+      "nativeHash": "F9FB53D52B3A5877CE3A59C3B7B6352BD84E482CE6CE0F9B57A2DE20AE6777B1",
+      "block": 11078678,
+      "gasUsed": "1356594",
+      "feeQor": "0.152616825",
+      "explorer": "https://explore.qore.network/tx/F9FB53D52B3A5877CE3A59C3B7B6352BD84E482CE6CE0F9B57A2DE20AE6777B1"
+    },
+    "voter4.vote": {
+      "hash": "0x5499e1e593def2cf89e67c1785ce25a3ddc903a67ee4d7f3f2afb835ed966d2f",
+      "nativeHash": "4266AF25CA09380E79D1DF6E268B26A4D32D3C82EE14C6AC7F8A0F57346A9A25",
+      "block": 11078682,
+      "gasUsed": "1356654",
+      "feeQor": "0.152623575",
+      "explorer": "https://explore.qore.network/tx/4266AF25CA09380E79D1DF6E268B26A4D32D3C82EE14C6AC7F8A0F57346A9A25"
+    },
+    "voter5.vote": {
+      "hash": "0x9e7475accc2977c1b5ed366225c185a8212d2514419a82333dd9b46bf47e375e",
+      "nativeHash": "FDA61438FFE0A908C370BCEC77B0E6897FBDC19DB1623FF2F2DEA0F7A87038DB",
+      "block": 11078686,
+      "gasUsed": "1356522",
+      "feeQor": "0.152608725",
+      "explorer": "https://explore.qore.network/tx/FDA61438FFE0A908C370BCEC77B0E6897FBDC19DB1623FF2F2DEA0F7A87038DB"
     }
   },
   "budget": {
@@ -304,38 +352,6 @@
       "voter5": "1000000"
     },
     "balanceAfterFundingQor": "42.573309925"
-  },
-  "election": {
-    "id": "1",
-    "title": "Which space should the festival open next?",
-    "options": [
-      "The reading room",
-      "The riverside stage",
-      "The community garden"
-    ],
-    "closesAt": 11076630,
-    "openingPrivacy": {
-      "handle": "0x202240e175592c53758943907302b16a6ced56016f13c777505c09c1e52e0501",
-      "privateRequest": {
-        "method": "requestUserDecryption",
-        "caller": "0xB0b16D97D7b930711D23F6fA2D9A03e44CbC0343",
-        "block": 11076331,
-        "revert": "NotAllowed"
-      },
-      "publicRequest": {
-        "method": "requestDecryption",
-        "caller": "0xB0b16D97D7b930711D23F6fA2D9A03e44CbC0343",
-        "block": 11076331,
-        "revert": "NotPubliclyDecryptable"
-      }
-    },
-    "deadlineObservation": {
-      "block": 11076725,
-      "closesAt": 11076630,
-      "ballots": 0,
-      "closed": false,
-      "finalised": false
-    }
   },
   "preparedInputs": {
     "voter1": {
@@ -368,5 +384,160 @@
     "gateway": "https://fhish-api.201-18-198-162.sslip.io",
     "checkedAt": "2026-12-01T08:00:57.490Z",
     "httpStatus": 503
+  },
+  "priorPolls": [
+    {
+      "id": "1",
+      "title": "Which space should the festival open next?",
+      "options": [
+        "The reading room",
+        "The riverside stage",
+        "The community garden"
+      ],
+      "closesAt": 11076630,
+      "openingPrivacy": {
+        "handle": "0x202240e175592c53758943907302b16a6ced56016f13c777505c09c1e52e0501",
+        "privateRequest": {
+          "method": "requestUserDecryption",
+          "caller": "0xB0b16D97D7b930711D23F6fA2D9A03e44CbC0343",
+          "block": 11076331,
+          "revert": "NotAllowed"
+        },
+        "publicRequest": {
+          "method": "requestDecryption",
+          "caller": "0xB0b16D97D7b930711D23F6fA2D9A03e44CbC0343",
+          "block": 11076331,
+          "revert": "NotPubliclyDecryptable"
+        }
+      },
+      "deadlineObservation": {
+        "block": 11076725,
+        "closesAt": 11076630,
+        "ballots": 0,
+        "closed": false,
+        "finalised": false
+      },
+      "create": {
+        "hash": "0xc62b807ce4716f8ab0498734d5e22b72a642e059b2f0cfcbf06a93fc8a74ef76",
+        "nativeHash": "0BA0B60493389A5A40BDBF0187F055AB0D7E9D26D439AE2EDB300FD6137ACD43",
+        "block": 11076330,
+        "gasUsed": "873359",
+        "feeQor": "0.0982528875",
+        "explorer": "https://explore.qore.network/tx/0BA0B60493389A5A40BDBF0187F055AB0D7E9D26D439AE2EDB300FD6137ACD43"
+      },
+      "ballotsCast": 0
+    }
+  ],
+  "election": {
+    "id": "2",
+    "title": "Which space should the festival open next?",
+    "options": [
+      "The reading room",
+      "The riverside stage",
+      "The community garden"
+    ],
+    "closesAt": 11078965,
+    "openingPrivacy": {
+      "handle": "0xf4c07310e1da27f5b44584ce0124a2046e1301f0f0720a8e2b067db172710501",
+      "privateRequest": {
+        "method": "requestUserDecryption",
+        "caller": "0xB0b16D97D7b930711D23F6fA2D9A03e44CbC0343",
+        "block": 11078665,
+        "revert": "NotAllowed"
+      },
+      "publicRequest": {
+        "method": "requestDecryption",
+        "caller": "0xB0b16D97D7b930711D23F6fA2D9A03e44CbC0343",
+        "block": 11078665,
+        "revert": "NotPubliclyDecryptable"
+      }
+    },
+    "sealed": {
+      "handle": "0x8c87fa9ca8bbe3e6aaba682c88484e051f86ce1e780be648ccfdefbe3d060501",
+      "privateRequest": {
+        "method": "requestUserDecryption",
+        "caller": "0xB0b16D97D7b930711D23F6fA2D9A03e44CbC0343",
+        "block": 11078686,
+        "revert": "NotAllowed"
+      },
+      "publicRequest": {
+        "method": "requestDecryption",
+        "caller": "0xB0b16D97D7b930711D23F6fA2D9A03e44CbC0343",
+        "block": 11078686,
+        "revert": "NotPubliclyDecryptable"
+      }
+    }
+  },
+  "ballots": {
+    "voter1": {
+      "address": "0x288f3bF6153bd6F936bC497B14a6CF29c7e1f4c0",
+      "ciphertextBytes": 16883,
+      "encryptMs": 15,
+      "handle": "0x34352449604d030053591fd80e64710c2f152223b43d82ad4d88b19fb3110501",
+      "transaction": {
+        "hash": "0x0f690ae6e78d4083016a86c8030af59373e1e336c8814b8acc7d3e61f2797593",
+        "nativeHash": "6B6C6C47A57635EE657290B91ABF459AE9B1DF5DD9652BF3B8ABF405E47B234F",
+        "block": 11078670,
+        "gasUsed": "1344714",
+        "feeQor": "0.151280325",
+        "explorer": "https://explore.qore.network/tx/6B6C6C47A57635EE657290B91ABF459AE9B1DF5DD9652BF3B8ABF405E47B234F"
+      }
+    },
+    "voter2": {
+      "address": "0xf58e05B40E38f06c84cB36Dbd1113107885b587b",
+      "ciphertextBytes": 16883,
+      "encryptMs": 2,
+      "handle": "0xe8bb23044f6729c79800051da35897f037802e8af0976d92ca99e62cae570501",
+      "transaction": {
+        "hash": "0x0c9fbcfb03c85f92294cb800f9d434e363af119b91170a9f7838e8a8df6c9346",
+        "nativeHash": "F1862F697087C35755539EF8835C60E60F88EE123E2C9B6BF7D6F54B577A0EA9",
+        "block": 11078674,
+        "gasUsed": "1356522",
+        "feeQor": "0.152608725",
+        "explorer": "https://explore.qore.network/tx/F1862F697087C35755539EF8835C60E60F88EE123E2C9B6BF7D6F54B577A0EA9"
+      }
+    },
+    "voter3": {
+      "address": "0x1abe40AC56267D169fb9651e1117660A65633d08",
+      "ciphertextBytes": 16883,
+      "encryptMs": 2,
+      "handle": "0xd284249474802ddf03c8e27f52d5f8d900901ff3502f1fefacb51f5628180501",
+      "transaction": {
+        "hash": "0x0a236a3c947ed5bcf0e2c7438709711aaabb4d70c4e059268c2836df32f595b6",
+        "nativeHash": "F9FB53D52B3A5877CE3A59C3B7B6352BD84E482CE6CE0F9B57A2DE20AE6777B1",
+        "block": 11078678,
+        "gasUsed": "1356594",
+        "feeQor": "0.152616825",
+        "explorer": "https://explore.qore.network/tx/F9FB53D52B3A5877CE3A59C3B7B6352BD84E482CE6CE0F9B57A2DE20AE6777B1"
+      }
+    },
+    "voter4": {
+      "address": "0x05CE374701929427Ff7eAe76ffe803a82CbEC93b",
+      "ciphertextBytes": 16883,
+      "encryptMs": 2,
+      "handle": "0x61cfb635254d6155b071af9c712f90c2044985fb8c890c16a73cadcf8e3e0501",
+      "transaction": {
+        "hash": "0x5499e1e593def2cf89e67c1785ce25a3ddc903a67ee4d7f3f2afb835ed966d2f",
+        "nativeHash": "4266AF25CA09380E79D1DF6E268B26A4D32D3C82EE14C6AC7F8A0F57346A9A25",
+        "block": 11078682,
+        "gasUsed": "1356654",
+        "feeQor": "0.152623575",
+        "explorer": "https://explore.qore.network/tx/4266AF25CA09380E79D1DF6E268B26A4D32D3C82EE14C6AC7F8A0F57346A9A25"
+      }
+    },
+    "voter5": {
+      "address": "0x994234837b86F17155BF3de38e394C577dCFF0Be",
+      "ciphertextBytes": 16883,
+      "encryptMs": 2,
+      "handle": "0x32604733d68a7cda1c2a74a408d62e46fc7521c52de637823d32e86bf8280501",
+      "transaction": {
+        "hash": "0x9e7475accc2977c1b5ed366225c185a8212d2514419a82333dd9b46bf47e375e",
+        "nativeHash": "FDA61438FFE0A908C370BCEC77B0E6897FBDC19DB1623FF2F2DEA0F7A87038DB",
+        "block": 11078686,
+        "gasUsed": "1356522",
+        "feeQor": "0.152608725",
+        "explorer": "https://explore.qore.network/tx/FDA61438FFE0A908C370BCEC77B0E6897FBDC19DB1623FF2F2DEA0F7A87038DB"
+      }
+    }
   }
 }

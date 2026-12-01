@@ -29,15 +29,15 @@
   },
   "proof": "../docs/proof/diana-e2e.json",
   "election": {
-    "id": "1",
+    "id": "2",
     "create": {
-      "hash": "0xc62b807ce4716f8ab0498734d5e22b72a642e059b2f0cfcbf06a93fc8a74ef76",
-      "nativeHash": "0BA0B60493389A5A40BDBF0187F055AB0D7E9D26D439AE2EDB300FD6137ACD43",
-      "block": 11076330,
-      "gasUsed": "873359",
-      "feeQor": "0.0982528875",
-      "explorer": "https://explore.qore.network/tx/0BA0B60493389A5A40BDBF0187F055AB0D7E9D26D439AE2EDB300FD6137ACD43"
+      "hash": "0x8be4df11da3a6d0afc28998359ac28622463a06e7d242121434ed3d986e9e33d",
+      "nativeHash": "EBDEA8D69E05BC9033399B96CF8C0BBE015FB306FBA6A0EC7BE4C2317497B5E9",
+      "block": 11078665,
+      "gasUsed": "856259",
+      "feeQor": "0.0963291375",
+      "explorer": "https://explore.qore.network/tx/EBDEA8D69E05BC9033399B96CF8C0BBE015FB306FBA6A0EC7BE4C2317497B5E9"
     },
-    "closesAt": 11076630
+    "closesAt": 11078965
   }
 }
