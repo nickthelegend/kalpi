@@ -81,13 +81,35 @@ async function unseal(role, voter, id) {
 run(async () => {
   await preflight();
   const org = participant("organiser");
+  // Preserve a timed-out empty poll. Only start another after all live services identify themselves.
+  if (process.argv.includes("--resume-expired") && proof.election && proof.status !== "pass") {
+    const oldId = BigInt(proof.election.id);
+    const e = await poll("election",[oldId]);
+    if (!e.closed && await pub.getBlockNumber() >= e.closesAt && e.ballots === 0n) {
+      const health = async url => {
+        const r = await fetch(url + "/status",{signal:AbortSignal.timeout(8000)});
+        assert(r.ok,"Diana service offline: " + url);
+        return r.json();
+      };
+      const cp = await health(gateway);
+      assert(cp.network === "diana" && cp.executor.toLowerCase()===dep.executor.toLowerCase());
+      const active = await Promise.allSettled(nodes.map(health));
+      const ids = new Set(active.filter(r=>r.status==="fulfilled" && r.value.network==="diana").map(r=>r.value.node));
+      assert(ids.size>=2,"Two Diana committee nodes must be online");
+      (proof.priorPolls ??= []).push({...proof.election,create:proof.transactions.createElection,ballotsCast:0});
+      proof.transactions["poll" + oldId + ".create"] = proof.transactions.createElection;
+      delete proof.transactions.createElection;
+      delete proof.election;
+      proof.status = "provisioned"; save();
+    }
+  }
   const title = "Which space should the festival open next?";
   const options = ["The reading room","The riverside stage","The community garden"];
   const tx = await evm("createElection",org,call("createElection",[title,options,BigInt(process.env.TALLY_DURATION_BLOCKS ?? 300)]));
   const {id,closesAt} = await eventOf(tx,tally,"SecretTally","ElectionCreated");
   proof.election ??= {id:String(id),title,options,closesAt:Number(closesAt)};
   if (!proof.election.openingPrivacy) proof.election.openingPrivacy = await peek(id,org);
-  manifest.election = {id:String(id),create:tx,closesAt:Number(closesAt)};
+  if (manifest.election?.id !== String(id)) manifest.election = {id:String(id),create:tx,closesAt:Number(closesAt)};
   put(manifestFile,manifest);
   if (proof.status === "provisioned") proof.status = "open";
   save();
