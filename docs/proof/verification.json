@@ -1,0 +1,159 @@
+{
+  "verifiedAtUtc": "2026-12-01T19:19:33.376342+00:00",
+  "pollSourceCommit": "cf1eb91af5309e02f3f94e5fb57d357911e3241c",
+  "fhishCommit": "9d464b45367f4e909aab1227ce287a206c6ef74b",
+  "compiler": {
+    "solc": "0.8.28",
+    "evm": "cancun",
+    "viaIR": true,
+    "optimizerRuns": 200
+  },
+  "suites": {
+    "kalpiFoundry": {
+      "passed": 14,
+      "failed": 0,
+      "skipped": 0,
+      "cases": [
+        "test_aBallotRecordsOneEqSelectAddPerOption",
+        "test_aQorexWalletSignedBallotIsRelayedAndCounted",
+        "test_aRelayerCannotAlterOrRedirectAWalletBallot",
+        "test_deprecatedAliasPreservesBothLegacySigningDomains",
+        "test_eachVoterAloneMayReadTheirOwnBallot",
+        "test_oneBallotPerRegisteredMlDsaKeySignedByThatKey",
+        "test_onlyTheOracleWritesCountsAndOptionsAreBounded",
+        "test_refusedPublicPeekRecordsOnlyAnActualRunningHandle",
+        "test_runningCountsAreUnreadableThenTheCommitteeRevealsTheResult",
+        "test_theVotingWindowIsEnforced",
+        "test_winnerOnlyEmptyPoll",
+        "test_winnerOnlySingleVoter",
+        "test_winnerOnlyTieKeepsLowestTiedIndex",
+        "test_winnerOnlyUnanimous"
+      ]
+    },
+    "fhishFoundry": {
+      "passed": 35,
+      "failed": 0,
+      "skipped": 0,
+      "cases": [
+        "test_aBindingSignedForSomeoneElseIsRejected",
+        "test_onQoreChainTheKeyMustBeTheAccountsRegisteredPqcKey",
+        "test_registersAKemKeyBoundByAnMlDsaSignature",
+        "test_failsLoudlyWhenThePrecompileIsNotActive",
+        "test_realMlDsa87AcceptsAndRejects",
+        "test_wrongLengthsAreNotValidSignatures",
+        "test_aclStopsAContractFromUsingAnotherContractsHandle",
+        "test_allowAndPublicDecryptionNeedAccess",
+        "test_inputBoundToAnotherUserOrAppIsRejected",
+        "test_inputSignedByAnotherKeyOrOverAnotherDigestIsRejected",
+        "test_inputWithAValidCoprocessorAttestationIsAccepted",
+        "test_opsCheckOperandTypes",
+        "test_opsGetTypedHandlesAndExtendTheHashChain",
+        "test_trivialBoolIsNormalisedAndUnknownTypesRejected",
+        "test_onlyTheOwnerSetsLimitsAndOnlyTheAgentPays",
+        "test_theAgentCannotReuseTheOwnersAttestedInput",
+        "test_theAgentSpendsWithoutEverBeingAllowedToReadItsLimit",
+        "test_theLenderLearnsOnlyTheDecisionAndOnlyAfterSettlement",
+        "test_theModelRunsAsMulAndAddOnEncryptedFeatures",
+        "test_wrongFeatureCountIsRefused",
+        "test_anUnwrapTheBalanceCannotCoverPaysNothing",
+        "test_decryptionRequestsNeedAccessAndAPublicFlag",
+        "test_fulfilRefusesUnsettledForgedOrReplayedResults",
+        "test_oneNodeAloneCannotDecideAPayout",
+        "test_onlyTheOracleCanSettleAnUnwrap",
+        "test_wrapRejectsDustAndZero",
+        "test_wrapTransferUnwrapPaysOnlyAgainstASettledThresholdReceipt",
+        "test_batchSignedWithMlDsa87SettlesAfterTheWindow",
+        "test_batchesAreContiguousAndCoverOnlyRecordedOps",
+        "test_challengesNeedTheExactBondAValidProofAndAnOpenWindow",
+        "test_fraudProofInvalidatesTheBatchRewindsAndPaysTheChallenger",
+        "test_noBondNoBatch",
+        "test_postBatchRejectsStrangersWrongKeysBadSignaturesAndBadLeaves",
+        "test_rejectedChallengePaysTheCoprocessorAndTheBatchStillFinalises",
+        "test_verdictsNeedTwoDistinctCommitteeNodesSigningThatExactRuling"
+      ]
+    },
+    "fhishRust": {
+      "passed": 7,
+      "cases": [
+        "every_node_holds_two_shares_and_misses_its_own",
+        "shares_sum_to_the_real_lwe_key",
+        "a_wrong_partial_gives_garbage_not_the_value",
+        "ciphertexts_round_trip_and_reject_wrong_types",
+        "any_two_nodes_decrypt_add_and_sub_with_wraparound",
+        "evaluation_is_deterministic_so_watchtowers_can_recompute_digests",
+        "le_select_max_eq_match_plaintext_semantics"
+      ]
+    },
+    "fhishDevchain": {
+      "passed": 4,
+      "failed": 0,
+      "skipped": 0
+    },
+    "fhishNode": {
+      "passed": 3,
+      "failed": 0,
+      "skipped": 0
+    },
+    "fhishMcp": {
+      "passed": 1,
+      "failed": 0,
+      "skipped": 0
+    }
+  },
+  "local": {
+    "runtime": "native Fhish engine built from the pinned submodule with cargo --release --locked; fresh local dealer, devchain, coprocessor and three nodes",
+    "proofs": [
+      "local-e2e.json",
+      "local-winner.json"
+    ],
+    "uiBuild": "\u2713 built in 3.81s",
+    "chrome": "Poll 1: two browser ballots, organiser refused, counts 1/0/1, three signer receipts, both voters unsealed their own ballots."
+  },
+  "public": {
+    "fullCountReplay": "Verified public deployment, account bindings and recorded transaction history.",
+    "winnerReplayWithCompiledBytecode": "Verified five distinct ballots, the mined refusal, one public handle and one threshold winner receipt.",
+    "site": "https://kalpi-qorechain.vercel.app",
+    "winnerDisplay": [
+      "375px: Book exchange, nodes 0 and 2, three sealed options, one recorded refusal.",
+      "1440px: Book exchange, nodes 0 and 2, three sealed options, one recorded refusal."
+    ],
+    "v2Ballots": {
+      "walletBallot.voter5": {
+        "hash": "0x49251138db902cd1ef25c63791209635b04db76c1329ed5afaf528f65dcae44e",
+        "nativeHash": "110187DC8890219A56E0CEC172C5A0571F248F2A2EF92498B01A5B26F12B8698",
+        "block": 11084341,
+        "gasUsed": "1362696",
+        "feeQor": "0.1533033",
+        "explorer": "https://explore.qore.network/tx/110187DC8890219A56E0CEC172C5A0571F248F2A2EF92498B01A5B26F12B8698",
+        "voter": "0x994234837b86F17155BF3de38e394C577dCFF0Be"
+      },
+      "walletBallot.testJudge.browser": {
+        "hash": "0x849ff4058bfd2609f496071165088fb6586aeb97996b083c57b2257aa924800e",
+        "nativeHash": "A348B5BDB6F21C77008C4AA6A6DAE1921AB9F69672F7C1014F2D241B2BBD9AD9",
+        "block": 11084605,
+        "gasUsed": "1374528",
+        "feeQor": "0.1546344",
+        "explorer": "https://explore.qore.network/tx/A348B5BDB6F21C77008C4AA6A6DAE1921AB9F69672F7C1014F2D241B2BBD9AD9",
+        "voter": "0x025CD10dBD294EC337EF7EC38da26CfFd339C670"
+      },
+      "walletBallot.testJudge1.production": {
+        "hash": "0x6c8d9d6c8adf329f022586acb5e20f6025783f886c0dd0ff55e810130c23b8e7",
+        "nativeHash": "64AD59BE6C1710BFC0FF478C84F0C105E23BCE9AA3014C6408F4F93631303A64",
+        "block": 11084707,
+        "gasUsed": "1374444",
+        "feeQor": "0.15462495",
+        "explorer": "https://explore.qore.network/tx/64AD59BE6C1710BFC0FF478C84F0C105E23BCE9AA3014C6408F4F93631303A64",
+        "voter": "0x2E346136864bb45409d217c3fD607eeE910E7a79"
+      },
+      "walletBallot.testJudge2.provenInput": {
+        "hash": "0x88631b3b1e513149aa1b746bf0bcb27ac3c9e1d50f8a7a406514ed94d30700d2",
+        "nativeHash": "9F99B2920B83312400F65CA2C4B6A13DC6D7FA7BB3BD8197E05BDA7A65B19E3D",
+        "block": 11103865,
+        "gasUsed": "1374528",
+        "feeQor": "0.1546344",
+        "explorer": "https://explore.qore.network/tx/9F99B2920B83312400F65CA2C4B6A13DC6D7FA7BB3BD8197E05BDA7A65B19E3D",
+        "voter": "0x6f1d51CaAa66292D0A272065B2020324283755A7"
+      }
+    }
+  }
+}

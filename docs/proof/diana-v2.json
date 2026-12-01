@@ -1,7 +1,7 @@
 {
   "network": "qorechain-diana",
   "chainId": 9800,
-  "purpose": "Secret Tally v2: QoreX wallet ballots relayed by voteSigned, judges' poll",
+  "purpose": "Kalpi v2: QoreX wallet ballots relayed by voteSigned, judges' poll",
   "transactions": {
     "fund.relayer.voter1": {
       "hash": "69112D2FA2B79FC4681B992A7E3A4783438A73AB0BB429E6336CC914D12C9179",

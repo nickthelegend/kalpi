@@ -1,30 +1,14 @@
 # Kalpi threat model
 
-Kalpi runs on Fhish, so Fhish's threat model applies in full (`vendor/fhish/docs/THREAT_MODEL.md`): TFHE
-ciphertexts, ML-DSA-87 attestations checked by pqcVerify, a 2-of-3 decryption committee, settlement with fraud proofs,
-and ML-KEM-1024 sealed user decryption. This page covers what voting adds.
-
-| # | Threat | Defence |
-|---|---|---|
-| V1 | The organiser (or anyone) watches the running count and steers the vote | Tallies are ciphertexts allowed to the contract only. There is no user decryption of them (`NotAllowed`) and no public decryption before `close` (`NotPubliclyDecryptable`). Only `close`, after the end block, makes them decryptable |
-| V2 | Ballot stuffing: one person votes many times | One ballot per registered ML-DSA-87 key. The key must be the sender's registered QoreChain post-quantum key with proven possession (`pqcKeyStatus`), and its hash is the nullifier. See limit 1 for Sybil accounts |
-| V3 | A stolen or replayed ballot | The ballot signature covers (chain, contract, election, input handle, voter), and the Fhish input handle is bound to the voter and this contract. A ballot can't be moved to another voter, election or contract |
-| V4 | A quantum attacker forges ballots or results | Ballots, inputs, batches and decryption results are all ML-DSA-87; a voter's ECDSA key alone can't vote (it needs the ML-DSA-87 signature) |
-| V5 | A malformed ballot (out-of-range choice) skews a count | For each option the contract adds `select(choice == i, 1, 0)`, so any choice counts at most once. An out-of-range choice counts nowhere (a blank ballot) |
-| V6 | Someone learns how a voter voted | The ballot is a ciphertext only the voter (and the contract) is allowed on. The receipt is sealed to the voter's ML-KEM-1024 key |
-| V7 | A wrong count is posted | Fhish settlement: anyone can re-run the eq/select/add operations and challenge; counts settle only from final, unchallenged batches with 2 node signatures |
-| V8 | Early close | `close` reverts until the end block |
-
-## Known limits, said plainly
-
-1. **Sybil resistance is per key, not per person.** Anyone can make many accounts with registered post-quantum keys.
-   A real election adds an eligibility list (for example an allowlist of keys or a credential), which this build does
-   not include.
-2. **Coercion and vote buying.** A voter can unseal their own ballot and show it, so a receipt proves how they
-   voted. Receipt-freeness needs re-voting or re-randomisation; it is not built.
-3. **Ballot counts are public.** How many ballots were cast, and when, is visible on chain; only the choices are
-   hidden.
-4. **Everything Fhish lists:** trusted-dealer key generation, no post-quantum proof of plaintext knowledge for
-   inputs, and an honest majority of the committee.
-
-5. **The local account picker is for a shared devchain demonstration.** Its EVM accounts use Fhish's public development mnemonic. Browser-generated post-quantum and receipt keys remain in that browser profile. A local RPC operator controls the development chain. These accounts are unsuitable for a binding public election.
+| Question | Behaviour and evidence |
+|---|---|
+| Who can see the running counts through the contract? | The executor grants each count handle to the poll contract. Both public and organiser-only decryption requests for a running count failed in the full-count Diana run. A mined request through the new poll emits a refusal event. [Contract](../packages/contracts/src/KalpiPoll.sol) · [Historical calls](proof/diana-e2e.json) · [Mined refusal](proof/diana-winner.json) |
+| What does closing disclose? | In full-count mode each option gets a public decryption request. In winner-only mode the contract compares encrypted counts and publishes only the index selected by the circuit. The lowest index wins ties, including an all-zero tally. Anyone can call close from the closing block onward. [Contract and edge-case tests](../packages/contracts/test/KalpiPoll.t.sol) |
+| Who can defeat confidentiality? | The dealer generates the original key material. Two of the three committee members together have all the necessary shares. A compromised dealer, colluding quorum or compromised client can disclose private information. Operational independence of the three signers is outside the on-chain evidence. [Key ceremony](../vendor/fhish/packages/node/src/setup.mjs) · [Fhish threat model](../vendor/fhish/docs/THREAT_MODEL.md) |
+| Who can vote? | A registered, possession-proven ML-DSA-87 key can cast one ballot per poll. A person controlling multiple registered keys can cast multiple ballots. Each valid in-range choice counts once. An out-of-range choice increases turnout and contributes zero to every option. [Ballot checks and counting loop](../packages/contracts/src/KalpiPoll.sol) |
+| What is public? | Sender and voter addresses, key hashes, handles, block times, turnout, option labels and the released result are observable. A small poll or outside knowledge can allow inferences from its winner. A voter can disclose their decrypted receipt. [Poll events](../packages/contracts/src/KalpiPoll.sol) · [Private request events](../vendor/fhish/packages/contracts/src/FhishDecryptionOracle.sol) |
+| Can someone change a signed vote? | The signature binds chain, contract, poll, voter and input handle. The attestation binds the handle to the transaction sender and app. A relayer can withhold a signed ballot. [Negative signature and replay tests](../packages/contracts/test/KalpiPoll.t.sol) |
+| Who vouches for the computation? | Fhish evaluates the emitted operations off chain. The oracle checks Merkle inclusion in a final batch and a quorum signature over the handle, digest, request and plaintext. Detecting a bad batch depends on monitoring and the dispute process. [Executor](../vendor/fhish/packages/contracts/src/FhishExecutor.sol) · [Settlement](../vendor/fhish/packages/contracts/src/FhishSettlement.sol) · [Oracle](../vendor/fhish/packages/contracts/src/FhishDecryptionOracle.sol) |
+| What can delay a result? | Input admission needs the configured gateway. Batching, the challenge window, two committee signatures and a funded submitter precede settlement. The original empty poll expired during a gateway outage. [Diana history](proof/diana-e2e.json) · [Winner operator](../packages/node/src/diana/winner.mjs) |
+| What does the peek counter measure? | Each successful transaction through `requestRunningCount` can log one genuine oracle denial. The same address can request repeatedly. Direct oracle reverts discard logs, and simulations leave no receipt. Treat the metric as a count of recorded requests. [Event producer](../packages/contracts/src/KalpiPoll.sol) · [Event index](../packages/sdk/src/index.mjs) |
+| What does a private receipt establish? | Nodes check the user request and recipient key, then seal signed partials to that recipient. The client checks and combines them. Historical match flags are observations by the voter clients. The operator controlled all five test identities. [Node](../vendor/fhish/packages/node/src/kms-node.mjs) · [Client verification](../packages/node/src/diana/election.mjs) · [Transcript](proof/diana-e2e.json) |

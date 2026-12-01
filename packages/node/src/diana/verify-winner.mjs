@@ -1,7 +1,7 @@
 // Replay the winner-only transcript using public Diana endpoints and the checked-in ABI.
 import assert from "node:assert/strict";
 import fs from "node:fs";
-import { createPublicClient, encodeAbiParameters, encodeDeployData, http, keccak256, parseAbi, parseEther, parseEventLogs } from "viem";
+import { createPublicClient, encodeAbiParameters, encodeDeployData, http, keccak256, parseAbi, parseEther, parseEventLogs, toFunctionSelector } from "viem";
 import { parseAddress } from "@qorechain/qoresign";
 import { peekAttemptsRefused, readWinner } from "@kalpi/sdk";
 
@@ -17,6 +17,7 @@ const abi = parseAbi([
   "function oracle() view returns (address)",
   "function fhishExecutor() view returns (address)",
   "function receipts(uint256) view returns (bytes32,uint64,bytes32,uint64,uint64,uint256,uint64,bytes32)",
+  "function labels(uint256) view returns (string[])",
   "function results(uint256) view returns (uint64[])",
   "function tallies(uint256) view returns (bytes32[])",
   "function publicDecryptable(bytes32) view returns (bool)",
@@ -92,6 +93,9 @@ const { create, close, peek } = proof.transactions;
 const [created] = await logs(create, address, "ElectionCreated");
 assert(created.args.title === proof.poll.title && created.args.id === id && created.args.closesAt === BigInt(proof.poll.closesAt));
 assert.equal((await logs(create, address, "WinnerOnlyElection"))[0].args.id, id);
+assert.deepEqual(await read(address, "labels", [id]), proof.poll.labels);
+assert.equal(created.args.options, proof.poll.labels.length);
+assert(BigInt(close.block) >= created.args.closesAt);
 const fromBlock = BigInt(create.block);
 const toBlock = BigInt(proof.settlement.block);
 const range = { abi, fromBlock, toBlock, strict: true };
@@ -110,6 +114,7 @@ assert.equal(requests.length, 1);
 assert.equal(requests[0].transactionHash, close.hash);
 assert.equal(requests[0].args.handle, proof.request.handle);
 assert.equal(requests[0].args.id, BigInt(proof.request.id));
+assert.equal(requests[0].args.callback, toFunctionSelector("onWinner(uint256,uint64)"));
 const receipt = await read(proof.oracle, "receipts", [requests[0].args.id]);
 assert.equal(receipt[0], proof.request.handle);
 assert.equal(receipt[6], toBlock);
