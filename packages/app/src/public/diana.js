@@ -172,7 +172,8 @@ export async function attestBallot(sealed, voter, app = deployment.tally) {
   const r = await fetch(`${RELAYER}/input`, {
     method: "POST",
     headers: { "content-type": "application/json" },
-    body: JSON.stringify({ ty: 5, list: sealed.hex, user: voter, app }),
+    // Diana's ingress admits only inputs that declare the pinned proof scheme (Fhish a6faa6e).
+    body: JSON.stringify({ ty: 5, list: sealed.hex, user: voter, app, scheme: ZK_SCHEME }),
     signal: AbortSignal.timeout(60_000),
   });
   const j = await r.json().catch(() => ({}));
