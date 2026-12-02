@@ -9,7 +9,7 @@ The submission deadline supplied for QoreChain Encrypted Apps is December 2, 202
 | Funding | Fhish deployer debit 1.471125 test QOR. [Bank transfer](https://explore.qore.network/tx/B8D9C42F7E53CEA8F17F7958B935F868B56150CB5EEA73B25EA40D7D6E378708) |
 | Full-count comparison | The older poll published 1 / 4 / 0 and five clients recorded receipt matches. [Diana history](proof/diana-e2e.json) |
 | Wallet-format signing | The v2 transcript identifies the browser harness and relayer ballots. [Wallet evidence](proof/diana-v2.json) |
-| Submission materials | [Public repository](https://github.com/nickthelegend/kalpi) · [Movie](film/kalpi.mp4) · [Cover](shots/featured-16x9.png) · [Form draft](../HACKATHON_SUBMISSION_FORM.md) |
+| Submission materials | [Public repository](https://github.com/nickthelegend/kalpi) · [2:56 film on Google Drive](https://drive.google.com/file/d/1Y8YeN7aAIN7lAFGsjfjqyi7Z_Ypj-XWG/view) · [Repo copy](film/kalpi.mp4) · [Cover, 1440 × 810](shots/featured-kalpi-16x9.png) · [Form draft](../HACKATHON_SUBMISSION_FORM.md) |
 
 The entry owner handles registration, the public video URL and form submission. For judging, use the [claims table](../README.md#claims-and-evidence) and [verification commands](../TESTING.md).
 

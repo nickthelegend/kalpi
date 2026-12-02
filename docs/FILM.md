@@ -1,22 +1,20 @@
 # Kalpi submission film
 
-The film opens on Diana poll 2 with five ballots in and the counts still sealed. The voting desk shows the separate local browser election. Diana voters used the command-line client and the same registered-key protocol. The shot list identifies the network used for each scene. [Watch the captioned film](film/kalpi.mp4) · [Review](film/REVIEW.md)
+The submission film runs 2:56 (2:56.4, 1920 × 1080, 30 fps). It opens on the live landing and seals a test ballot on the hosted voting desk. It then shows poll #2's results, the winner-only election, the organiser's refused peeks, Diana explorer receipts, the QoreX judges' poll, private receipts, a live read-only verifier run and the threat model's limits. A local Chatterbox voice narrates, and the burned-in captions match the caption file. [Watch on Google Drive](https://drive.google.com/file/d/1Y8YeN7aAIN7lAFGsjfjqyi7Z_Ypj-XWG/view) · [Repo copy](film/kalpi.mp4) · [Captions](film/kalpi.vtt) · [Export properties and hash](film/REVIEW.md) · [1 fps contact sheet](film/contact-sheet.jpg)
 
 | Start | On screen | Evidence |
 |---|---|---|
-| 0:00 | Five ballots on the live Diana register while voting is open | [Five included ballots and pre-close snapshot](proof/diana-e2e.json) |
-| 0:05 | A voter chooses and seals a ballot in the local browser | [Voting desk](../packages/app/src/App.jsx) |
-| 0:10 | The local browser records TFHE encryption, signing and inclusion | [Browser client](../vendor/fhish/packages/dashboard/src/lib/fhish.js) |
-| 0:14.5 | Voter 1 registers a recipient key on Diana | [Registration](https://explore.qore.network/tx/6951216C603CED89E67DFEA90341F67F06DFEE5FE2DF9EF181FBED305010D8C0) |
-| 0:20.5 | Voter 3’s encrypted ballot lands in block 11,078,678 | [Ballot](https://explore.qore.network/tx/F9FB53D52B3A5877CE3A59C3B7B6352BD84E482CE6CE0F9B57A2DE20AE6777B1) |
-| 0:26 | The organiser asks for a running count. The oracle returns `NotAllowed` | [Pre-close calls](proof/diana-e2e.json) |
-| 0:31.5 | Poll 2 closes in block 11,078,969 | [Close](https://explore.qore.network/tx/2A89477750438D75494CFDDD78E53FBD035E23DCC3927117EAA5B557E62E1082) |
-| 0:37 | Diana accepts the reading room count signed by nodes 0 and 2 | [Threshold receipt](https://explore.qore.network/tx/0F135DB96DC463CCC8E2077243E1A5226207512B9E82F9B17CD532B1FCC685D2) |
-| 0:40 | The app decodes the accepted count and committee signer bitmap from the live oracle event | [Decoder](../packages/app/src/DianaReceipt.jsx) |
-| 0:44 | The Diana register shows 1 reading room, 4 riverside stage and 0 community garden | [Final count to settle](https://explore.qore.network/tx/391EAD9138E5E6A89D4020FDF1BEDE06BE3576F07913B16DD4CEF2DCA49C239A) |
-| 0:49 | Bob opens his own receipt in the local browser | [Unsealing implementation](../packages/app/src/App.jsx) |
-| 0:54 | Voter 3 requests their private Diana receipt | [Request](https://explore.qore.network/tx/F2FC05BA9D6DF4F03A84C5C2860A59C68DD1985205033CEB0F4C14402FDA7FF6) |
-| 0:57 | The decoded request identifies the voter, encrypted ballot handle and recipient key hash | [Event decoder](../packages/app/src/DianaReceipt.jsx) |
-| 1:01 | All five clients verified their opened choices privately | [Client match records](proof/diana-e2e.json) |
+| 0:00 | The live landing. In most polls the organiser and anyone watching the chain can see a running count. Kalpi hides it with encryption. | [Live site](https://kalpi-qorechain.vercel.app) |
+| 0:24 | A throwaway voter seals "The riverside stage" on the hosted desk. The site shows 18,810 bytes with a ZK input proof, a 4,627 B ML-DSA-87 coprocessor attestation matching the executor pin, and a signed ballot digest. Diana answers `VotingClosed` through `eth_call`, and nothing is sent. The wait plays at 3× behind a visible chip. | [Desk source](../packages/app/src/public/Public.jsx) |
+| 1:00 | Poll #2 opened 1 / 4 / 0, each count signed by two committee nodes | [Last count settled](https://explore.qore.network/tx/391EAD9138E5E6A89D4020FDF1BEDE06BE3576F07913B16DD4CEF2DCA49C239A) · [Transcript](proof/diana-e2e.json) |
+| 1:11 | Winner-only poll: Book exchange won, nodes 0 and 2 signed request #23, and every count stays sealed | [Threshold settlement](https://explore.qore.network/tx/14CC8DE7DCB2197ED041FBF121E0DEB66AE6A1704C032D056EFBFA285EEB307D) · [Transcript](proof/diana-winner.json) |
+| 1:25 | Live organiser peeks are refused. One mined `PeekRefused` is recorded at block 11,103,546. | [Mined refusal](https://explore.qore.network/tx/3CDCA4E5E755CBE1ACBD9E2414074339209B21845E623F104C6F491FA5806231) |
+| 1:38 | Explorer: a ballot sent to KalpiPoll, the organiser's mined peek, and the settlement sent to the decryption oracle. The explorer flags the ballot's classical EVM signature inside a post-quantum authorised window. | [Ballot 1](https://explore.qore.network/tx/BD3798E9D1B05D79975712259D878E3EAF11C2D813CCC0722B47DCA42A553F86) |
+| 2:00 | The QoreX judges' poll, live with its counts sealed. The registered ML-DSA-87 key is checked through `pqcKeyStatus` and `pqcVerify`. | [Recorded ballots](proof/diana-v2.json) |
+| 2:10 | Private receipts sealed to each voter's ML-KEM-1024 + X25519 key, with five client matches | [Client match records](proof/diana-e2e.json) |
+| 2:28 | `node packages/node/src/diana/verify-winner.mjs` runs against public Diana endpoints. Its output is shown verbatim, and the RPC wait plays at 10×. | [Verifier](../packages/node/src/diana/verify-winner.mjs) |
+| 2:34 | Limits: one testnet operator runs all three committee nodes, two colluding nodes could decrypt, and input proofs are classical | [Threat model](THREAT_MODEL.md) |
 
-The HyperFrames project contains the trimmed Playwright footage, caption tracks, fonts and instrumental score. The shot manifest records the originating URL, recording fingerprint, crop and in-point. [Editable timeline](film/edit/index.html) · [Shot manifest](film/edit/sources.json)
+The winner-only panel and the register (1:11–1:37) were recorded from a local build of commit 88149a2 that reads live Diana RPC. At recording time, the hosted panel's `WinnerRevealed` query ran from the poll's close to the chain head, crossed Diana's 10,000-block `eth_getLogs` limit and failed. Commit 5cdd021 bounds that query in source. The landing preview's title bar still reads "secret tally", the earlier name, in the deployed build.
+
+The HyperFrames project in [film/edit](film/edit/index.html) belongs to the earlier 66-second cut, not this film.
