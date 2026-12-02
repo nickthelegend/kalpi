@@ -182,7 +182,7 @@ function Preview({ poll }) {
   const top = Math.max(0, ...results);
   return (
     <div className="device" aria-label={`Live preview of poll ${POLL_ID}`}>
-      <div className="device-bar"><i /><i /><i /><span className="mono">secret tally · poll #{String(POLL_ID)} · qorechain-diana</span></div>
+      <div className="device-bar"><i /><i /><i /><span className="mono">kalpi · poll #{String(POLL_ID)} · qorechain-diana</span></div>
       <div className="prev">
         <div className="prev-mbar">
           <b>{e.title}</b>

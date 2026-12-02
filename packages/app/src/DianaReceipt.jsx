@@ -46,7 +46,7 @@ export default function DianaReceipt({ client, deployment, hash }) {
     <div className="wrap">
       <header className="mast">
         <span className="brand">
-          <span className="brandmark">S</span> Secret Tally
+          <span className="brandmark">K</span> Kalpi
         </span>
         <span className="network">qorechain-diana · 9800</span>
       </header>

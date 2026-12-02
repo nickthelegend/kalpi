@@ -96,7 +96,7 @@ function DianaPoll() {
     <div className="wrap">
       <header className="mast">
         <div className="brand">
-          <span className="brandmark">S</span> Secret Tally
+          <span className="brandmark">K</span> Kalpi
         </div>
         <span className="network">qorechain-diana · 9800</span>
       </header>
@@ -265,7 +265,7 @@ function DianaPoll() {
           </section>
         </main>
       )}
-      <footer>Secret Tally · Fhish on QoreChain</footer>
+      <footer>Kalpi · Fhish on QoreChain</footer>
     </div>
   );
 }
